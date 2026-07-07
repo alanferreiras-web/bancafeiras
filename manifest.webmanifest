@@ -1,7 +1,7 @@
 {
   "name": "Banca",
   "short_name": "Banca",
-  "start_url": "./index.html",
+  "start_url": "./shell.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5f4f0",
