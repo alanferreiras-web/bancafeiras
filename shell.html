@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f4f0">
+<title>BANCA</title>
+<style>html,body,iframe{margin:0;border:0;width:100%;height:100%;overflow:hidden;background:#f5f4f0}iframe{display:block}</style>
+</head>
+<body>
+<iframe id="banca-app" title="BANCA" src="./index.html?app-shell=1"></iframe>
+<script>
+(function(){
+  var frame=document.getElementById('banca-app');
+  frame.addEventListener('load',function(){
+    try{
+      var doc=frame.contentDocument;
+      if(doc.getElementById('sync-step1-script'))return;
+      var script=doc.createElement('script');
+      script.id='sync-step1-script';
+      script.src='./sync-step1.js';
+      doc.body.appendChild(script);
+    }catch(error){console.error(error);}
+  });
+})();
+</script>
+</body>
+</html>
