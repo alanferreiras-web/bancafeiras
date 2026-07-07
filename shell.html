@@ -16,10 +16,15 @@
     try{
       var doc=frame.contentDocument;
       if(doc.getElementById('sync-step1-script'))return;
-      var script=doc.createElement('script');
-      script.id='sync-step1-script';
-      script.src='./sync-step1.js';
-      doc.body.appendChild(script);
+      var first=doc.createElement('script');
+      first.id='sync-step1-script';
+      first.src='./sync-step1.js';
+      first.onload=function(){
+        var second=doc.createElement('script');
+        second.src='./sync-step1-v2.js';
+        doc.body.appendChild(second);
+      };
+      doc.body.appendChild(first);
     }catch(error){console.error(error);}
   });
 })();
