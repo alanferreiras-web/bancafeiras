@@ -1,0 +1,4 @@
+[[redirects]]
+  from = "/"
+  to = "/shell.html"
+  status = 200
