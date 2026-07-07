@@ -1,6 +1,6 @@
-const CACHE_NAME = 'banca-ios-compat-20260707-2';
+const CACHE_NAME = 'banca-ios-compat-20260707-3';
 const APP_SHELL = [
-  './', './index.html', './manifest.webmanifest',
+  './', './index.html', './shell.html', './sync-step1.js', './manifest.webmanifest',
   './assets/personagem-modelo.png', './assets/selo-modelo.png',
   './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png'
 ];
@@ -26,7 +26,7 @@ self.addEventListener('fetch', function(event) {
       return response;
     }).catch(function() {
       return caches.match(request).then(function(cached) {
-        return cached || (isNavigation ? caches.match('./index.html') : null);
+        return cached || (isNavigation ? caches.match('./shell.html') : null);
       });
     })
   );
