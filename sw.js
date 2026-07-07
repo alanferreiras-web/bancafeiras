@@ -1,6 +1,6 @@
-const CACHE_NAME = 'banca-ios-compat-20260707-3';
+const CACHE_NAME = 'banca-ios-compat-20260707-4';
 const APP_SHELL = [
-  './', './index.html', './shell.html', './sync-step1.js', './manifest.webmanifest',
+  './', './index.html', './shell.html', './sync-step1.js', './sync-step1-v2.js', './manifest.webmanifest',
   './assets/personagem-modelo.png', './assets/selo-modelo.png',
   './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png'
 ];
