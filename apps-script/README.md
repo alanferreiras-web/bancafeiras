@@ -4,7 +4,30 @@ Este script cria a ponte explícita entre a PWA e a planilha oficial:
 
 `BANCA — Base Operacional`
 
-Ele **não faz sincronização automática**. A PWA deverá chamá-lo apenas quando a pessoa apertar `SINCRONIZAR VENDAS` ou `IMPORTAR BASE`.
+Ele **não faz sincronização automática**. A PWA chama a API apenas quando a pessoa aperta `SINCRONIZAR VENDAS` ou `IMPORTAR BASE`.
+
+## Estado atual do projeto
+
+Em 2026-07-14, a integração já está funcionando nos dois sentidos:
+
+- BANCA → Google Sheets: novas vendas são sincronizadas manualmente com `SINCRONIZAR VENDAS`.
+- Google Sheets → BANCA: o botão `IMPORTAR BASE` puxa a base completa da planilha e reconstrói o histórico local.
+- O importador também traz `CATÁLOGO`, `ESTOQUE` e `VENDAS` para o `localStorage` da BANCA.
+- A tela `RESUMO` mostra a fila de vendas pendentes e o card de configuração do Sheets.
+
+### Arquivos locais relevantes
+
+- `sync-step1.js`: camada de sincronização, configuração do Sheets e importação da base.
+- `sync-step1-v2.js`: ajustes de interface para o card do resumo e correções de IDs.
+- `index.html`: app principal da BANCA.
+- `shell.html`: casca local que injeta a sincronização no app.
+
+### Fluxo que já está pronto
+
+1. A BANCA local abre em `shell.html` servida por `http://localhost:8000/shell.html`.
+2. Em `RESUMO`, `RECONFIGURAR SHEETS` salva a URL `/exec` e o `BANCA_API_TOKEN` só neste dispositivo.
+3. `SINCRONIZAR VENDAS` envia somente a fila pendente para a aba `VENDAS`.
+4. `IMPORTAR BASE` lê `CATÁLOGO`, `ESTOQUE` e `VENDAS` da planilha e repovoa a base local.
 
 ## Publicar uma vez
 
@@ -19,6 +42,16 @@ Ele **não faz sincronização automática**. A PWA deverá chamá-lo apenas qua
 7. Executar como: **você**.
 8. Quem tem acesso: **qualquer pessoa com o link**.
 9. Clique em **Implantar**, autorize e copie a URL `/exec`.
+
+## Conectar a PWA
+
+1. Abra a tela **Resumo** da BANCA.
+2. Clique em **RECONFIGURAR SHEETS**.
+3. Cole a URL `/exec` da implantação.
+4. Cole o mesmo valor definido em `BANCA_API_TOKEN`.
+5. Aguarde a mensagem de teste bem-sucedido.
+6. Use **SINCRONIZAR VENDAS** para enviar somente a fila pendente.
+7. Use **IMPORTAR BASE** para puxar histórico, catálogo e estoque da planilha para a BANCA.
 
 ## Teste de saúde
 
