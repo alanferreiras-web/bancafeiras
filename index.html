@@ -1084,7 +1084,22 @@ const PALETTE=['#7F77DD','#D4537E','#1D9E75','#EF9F27','#888780','#378ADD','#E24
 const OWNER_KEYS={office:'banca_escritorio_artist_v1',shared:'banca_artist_name'};
 
 function normalizeOwnerName(value){
-  return String(value||'').trim().replace(/^do\s*@?/i,'').replace(/^@+/,'').trim();
+  let text=String(value||'')
+    .replace(/\b(escrit[oó]rio|banca|caixa registradora|caixa)\b/gi,' ')
+    .replace(/\bdo\s*@?/gi,' ')
+    .replace(/@+/g,' ')
+    .replace(/\s+/g,' ')
+    .trim();
+  if(!text)return '';
+  let parts=text.split(' ').filter(Boolean);
+  parts=parts.filter((part,index)=>index===0||part.toLowerCase()!==parts[index-1].toLowerCase());
+  if(parts.length%2===0){
+    const half=parts.length/2;
+    const first=parts.slice(0,half).join(' ').toLowerCase();
+    const second=parts.slice(half).join(' ').toLowerCase();
+    if(first===second)parts=parts.slice(0,half);
+  }
+  return parts.join(' ');
 }
 
 function saveOwnerName(value){
@@ -2923,7 +2938,24 @@ let categorias=[],produtos=[],vendas=[],estoque=[],esgotados=[],feiras={},metric
 
 function loadJson(key,fallback){try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback}catch(err){return fallback}}
 function saveJson(key,value){localStorage.setItem(key,JSON.stringify(value))}
-function normalizeArtistName(value){return String(value||"").trim().replace(/^do\s*@?/i,"").replace(/^@+/,"").trim()}
+function normalizeArtistName(value){
+  let text=String(value||"")
+    .replace(/\b(escrit[oó]rio|banca|caixa registradora|caixa)\b/gi," ")
+    .replace(/\bdo\s*@?/gi," ")
+    .replace(/@+/g," ")
+    .replace(/\s+/g," ")
+    .trim();
+  if(!text)return "";
+  let parts=text.split(" ").filter(Boolean);
+  parts=parts.filter((part,index)=>index===0||part.toLowerCase()!==parts[index-1].toLowerCase());
+  if(parts.length%2===0){
+    const half=parts.length/2;
+    const first=parts.slice(0,half).join(" ").toLowerCase();
+    const second=parts.slice(half).join(" ").toLowerCase();
+    if(first===second)parts=parts.slice(0,half);
+  }
+  return parts.join(" ");
+}
 function saveArtistNameShared(value){
   const nome=normalizeArtistName(value);
   if(!nome)return "";
