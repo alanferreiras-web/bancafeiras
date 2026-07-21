@@ -88,9 +88,13 @@ function productNameFromRow(row){
   return String(getField(row,['produto','Produto','PRODUTO','nome','Nome','NOME','item','Item','ITEM','item nome','ITEM / NOME','ITEM/NOME','Item / Nome','Item/Nome'])||'').trim();
 }
 
+function codeFromRow(row){
+  return String(getField(row,['codigo','Código','CODIGO','código','code','Code','CODE'])||'').trim().toUpperCase();
+}
+
 function rowsToCatalog(rows,stockRows){
   var cats=[],catByName={},products=[];
-  var productByName={};
+  var productByName={},productByCode={};
   function ensureCat(name){
     var catName=String(name||'Sem categoria').trim()||'Sem categoria';
     var key=norm(catName);
@@ -105,15 +109,19 @@ function rowsToCatalog(rows,stockRows){
     var nome=productNameFromRow(row);
     if(!nome)return;
     var key=norm(nome);
+    var code=codeFromRow(row);
     var catId=ensureCat(getField(row,['categoria','Categoria','CATEGORIA']));
     var price=num(getField(row,['preço','preco','Preço','PRECO','venda','Venda','VENDA','preço_venda','preco_venda','preco venda','PREÇO VENDA']));
-    if(productByName[key]){
-      if(price&&!productByName[key].preco)productByName[key].preco=price;
-      if(catId&&!productByName[key].cat)productByName[key].cat=catId;
+    var existing=(code&&productByCode[code])||productByName[key];
+    if(existing){
+      if(price&&!existing.preco)existing.preco=price;
+      if(catId&&!existing.cat)existing.cat=catId;
+      if(code&&!existing.codigo){existing.codigo=code;productByCode[code]=existing}
       return;
     }
-    var product={id:String(getField(row,['id','ID','codigo','Código','CODIGO'])||(prefix+'-'+(index+1))),nome:nome,preco:price,cat:catId};
+    var product={id:code||String(getField(row,['id','ID'])||(prefix+'-'+(index+1))),codigo:code,nome:nome,preco:price,cat:catId};
     productByName[key]=product;
+    if(code)productByCode[code]=product;
     products.push(product);
   }
   rows.forEach(function(row,index){
@@ -151,15 +159,16 @@ function rowsToSales(rows){
 }
 
 function rowsToStock(rows,products){
-  var byName={};
-  products.forEach(function(product){byName[norm(product.nome)]=product});
+  var byName={},byCode={};
+  products.forEach(function(product){byName[norm(product.nome)]=product;if(product.codigo)byCode[String(product.codigo).toUpperCase()]=product});
   return rows.map(function(row,index){
     var nome=productNameFromRow(row);
-    var product=byName[norm(nome)]||products[index]||{};
+    var code=codeFromRow(row);
+    var product=(code&&byCode[code])||byName[norm(nome)]||products[index]||{};
     return {
-      rowId:'stock-'+String(product.id||index+1),
-      productId:product.id||('sheet-'+(index+1)),
-      codigo:String(getField(row,['codigo','Código','CODIGO'])||product.codigo||''),
+      rowId:'stock-'+String(product.id||code||index+1),
+      productId:product.id||code||('sheet-'+(index+1)),
+      codigo:code||String(product.codigo||''),
       estoque:/^(sim|true|1|ok|x)$/i.test(String(getField(row,['estoque','Estoque','ESTOQUE'])||'')),
       pronto:/^(sim|true|1|ok|x)$/i.test(String(getField(row,['pronto','Pronto','PRONTO'])||'')),
       qtd:num(getField(row,['qtd','QTD','quantidade','Quantidade','lote','Lote'])),

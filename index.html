@@ -3016,8 +3016,10 @@ function migrarProdutos(){
 
 function sincronizarEstoque(){
   const byProductId=new Map(estoque.map(row=>[String(row.productId),row]));
+  const byCode=new Map(estoque.filter(row=>row.codigo).map(row=>[String(row.codigo).toUpperCase(),row]));
   estoque=produtos.map((product,index)=>{
-    const existing=byProductId.get(String(product.id))||{};
+    const code=String(product.codigo||codigoSugerido(index,product)).toUpperCase();
+    const existing=byProductId.get(String(product.id))||byCode.get(code)||{};
     return {rowId:existing.rowId||("stock-"+String(product.id)),productId:product.id,codigo:product.codigo||codigoSugerido(index,product),estoque:!!existing.estoque,pronto:!!existing.pronto,qtd:parseNumber(existing.qtd),custo:parseNumber(existing.custo)};
   });
   salvarTudo(false);
@@ -3399,7 +3401,7 @@ window.addEventListener("storage",event=>{if(Object.values(STORAGE).includes(eve
     window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
   }
 </script>
-<script id="sync-step1-script" src="./sync-step1.js?v=stock-import-20260721-1"></script>
-<script src="./sync-step1-v2.js?v=stock-import-20260721-1"></script>
+<script id="sync-step1-script" src="./sync-step1.js?v=stock-code-sync-20260721-1"></script>
+<script src="./sync-step1-v2.js?v=stock-code-sync-20260721-1"></script>
 </body>
 </html>
