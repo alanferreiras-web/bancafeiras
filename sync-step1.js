@@ -114,7 +114,7 @@ function rowsToCatalog(rows,stockRows){
     var price=num(getField(row,['preço','preco','Preço','PRECO','venda','Venda','VENDA','preço_venda','preco_venda','preco venda','PREÇO VENDA']));
     var existing=(code&&productByCode[code])||productByName[key];
     if(existing){
-      if(price&&!existing.preco)existing.preco=price;
+      if(price&&(prefix==='stock'||!existing.preco))existing.preco=price;
       if(catId&&!existing.cat)existing.cat=catId;
       if(code){
         existing.codigo=code;
