@@ -1,4 +1,4 @@
-const CACHE_NAME = 'banca-fair-panel-breakdown-20260721-1';
+const CACHE_NAME = 'banca-stock-breath-20260721-1';
 const APP_SHELL = [
   './', './index.html', './shell.html', './sync-step1.js', './sync-step1-v2.js', './manifest.webmanifest',
   './assets/personagem-modelo.png', './assets/selo-modelo.png',

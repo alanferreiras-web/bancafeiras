@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Banca">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<meta name="banca-build" content="fair-panel-breakdown-20260721-1">
+<meta name="banca-build" content="stock-breath-20260721-1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -2606,6 +2606,28 @@ body{
 }
 .fair-result-note strong{color:#1f1f1f}
 .fair-result-note .muted{font-weight:650;color:#827f75}
+.stock-breath{
+  margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.72);
+  border:1px solid rgba(130,127,117,.2);
+}
+.stock-breath-main{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.stock-breath-title{font-family:"Press Start 2P",monospace;font-size:8px;text-transform:uppercase;color:#827f75;line-height:1.5}
+.stock-breath-copy{margin-top:5px;font-size:12px;font-weight:750;color:#5f5b52;line-height:1.45}
+.stock-breath-copy strong{color:#1f1f1f}
+.stock-breath-bar{width:190px;max-width:100%;height:14px;border-radius:999px;overflow:hidden;background:#ebe6dc;border:1px solid rgba(0,0,0,.08);flex:0 0 auto}
+.stock-breath-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#5f9f23,#9dc65d)}
+.stock-breath-details{margin-top:10px;border-top:1px solid rgba(130,127,117,.22);padding-top:10px}
+.stock-breath-details summary{cursor:pointer;list-style:none;font-family:"Press Start 2P",monospace;font-size:8px;text-transform:uppercase;color:#5f5b52;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stock-breath-details summary::-webkit-details-marker{display:none}
+.stock-breath-details summary::after{content:"+";font-size:14px}
+.stock-breath-details[open] summary::after{content:"-"}
+.stock-breath-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.stock-breath-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(120px,1.4fr) auto;align-items:center;gap:10px;font-size:11px;font-weight:750;color:#5f5b52}
+.stock-breath-name{text-transform:uppercase;color:#1f1f1f}
+.stock-breath-mini{height:10px;border-radius:999px;overflow:hidden;background:#ebe6dc;border:1px solid rgba(0,0,0,.08)}
+.stock-breath-mini span{display:block;height:100%;border-radius:999px;background:var(--breath-color,#7F77DD)}
+.stock-breath-status{white-space:nowrap}
+.stock-breath-status.low{color:#b0443f}
 .distribution-line{
   margin-top:14px;height:18px;border-radius:999px;overflow:hidden;border:1px solid rgba(0,0,0,.08);display:flex;background:rgba(255,255,255,.55);
 }
@@ -2818,6 +2840,19 @@ tr:hover td{background:#fcfbf7}
               <div class="fair-result-note" id="fair-result-note">
                 <span><strong>Valor da feira</strong> = gastos do dia + investimento em produto.</span>
                 <span class="muted">Sobra = vendas - valor da feira.</span>
+              </div>
+              <div class="stock-breath" id="stock-breath">
+                <div class="stock-breath-main">
+                  <div>
+                    <div class="stock-breath-title">Folego do estoque</div>
+                    <div class="stock-breath-copy" id="stock-breath-copy">Preencha os lotes no Estoque para ver o folego.</div>
+                  </div>
+                  <div class="stock-breath-bar" aria-hidden="true"><div class="stock-breath-fill" id="stock-breath-fill" style="width:0%"></div></div>
+                </div>
+                <details class="stock-breath-details">
+                  <summary>Folego por categoria</summary>
+                  <div class="stock-breath-list" id="stock-breath-list"></div>
+                </details>
               </div>
 
               <article class="report-card" style="margin-top:12px">
@@ -3138,12 +3173,44 @@ function calcularMetricas(){
       if(row.markup){eventProductMap[pid].avgMarkup+=row.markup;eventProductMap[pid].markupCount+=1}
     }
     const catKey=String(product.cat||"");
-    if(!eventCategoryMap[catKey])eventCategoryMap[catKey]={nome:categoryLabel(product.cat),cor:categoryColor(product.cat),qty:0,revenue:0};
+    if(!eventCategoryMap[catKey])eventCategoryMap[catKey]={id:catKey,nome:categoryLabel(product.cat),cor:categoryColor(product.cat),qty:0,revenue:0};
     eventCategoryMap[catKey].qty+=line.qty;
     eventCategoryMap[catKey].revenue+=line.total;
   });
   const eventProducts=Object.values(eventProductMap).map(item=>({...item,orders:item.orders.size,avgMarkup:item.markupCount?item.avgMarkup/item.markupCount:0})).sort((a,b)=>b.qty-a.qty||b.revenue-a.revenue||a.nome.localeCompare(b.nome));
   const eventCategories=Object.values(eventCategoryMap).sort((a,b)=>b.qty-a.qty||b.revenue-a.revenue||a.nome.localeCompare(b.nome));
+  const breathByCategory=new Map();
+  function ensureBreathCategory(id){
+    const key=String(id||"");
+    if(!breathByCategory.has(key))breathByCategory.set(key,{id:key,nome:categoryLabel(key),cor:categoryColor(key),prepared:0,sold:0});
+    return breathByCategory.get(key);
+  }
+  rows.forEach(row=>{
+    const item=ensureBreathCategory(row.categoriaId);
+    item.prepared+=parseNumber(row.qtd);
+  });
+  eventCategories.forEach(cat=>{
+    const item=ensureBreathCategory(cat.id);
+    item.sold+=parseNumber(cat.qty);
+    item.nome=cat.nome;
+    item.cor=cat.cor;
+  });
+  const stockBreathCategories=[...breathByCategory.values()].filter(item=>item.prepared>0||item.sold>0).map(item=>{
+    const remaining=Math.max(0,item.prepared-item.sold);
+    const percent=item.prepared?remaining/item.prepared*100:0;
+    const fairs=item.sold>0?remaining/item.sold:null;
+    return {...item,remaining,percent,fairs};
+  }).sort((a,b)=>{
+    const aScore=a.sold>0?a.fairs:999999;
+    const bScore=b.sold>0?b.fairs:999999;
+    return aScore-bScore||b.sold-a.sold||a.nome.localeCompare(b.nome);
+  });
+  const stockBreathPrepared=stockBreathCategories.reduce((sum,item)=>sum+item.prepared,0);
+  const stockBreathSold=stockBreathCategories.reduce((sum,item)=>sum+item.sold,0);
+  const stockBreathRemaining=Math.max(0,stockBreathPrepared-stockBreathSold);
+  const stockBreathPercent=stockBreathPrepared?stockBreathRemaining/stockBreathPrepared*100:0;
+  const stockBreathFairs=stockBreathSold>0?stockBreathRemaining/stockBreathSold:null;
+  const stockBreath={prepared:stockBreathPrepared,sold:stockBreathSold,remaining:stockBreathRemaining,percent:stockBreathPercent,fairs:stockBreathFairs,categories:stockBreathCategories};
   const feiraVendas=eventos.map(evento=>({
     nome:evento.name,
     total:evento.orders.reduce((sum,sale)=>sum+parseNumber(sale.total),0),
@@ -3159,7 +3226,7 @@ function calcularMetricas(){
     return {...item,custos:{inscricao,investimento,passagem,alimentacao,extras,observacoes:String(custos.observacoes||"")},totalCustos,resultado:item.total-totalCustos,ticketMedio:item.pedidos?item.total/item.pedidos:0};
   });
 
-  return {rows,categories,products,ambiguousNames:[...ambiguousNames],totalRevenue,totalOrders,totalInvest,totalBruto,remainderResolved,eventos,eventoSelecionado,eventRevenue,eventOrders,eventItems,eventAverageTicket:eventOrders?eventRevenue/eventOrders:0,maiorPedido,eventProducts,eventCategories,feiraVendas,feiraResumo};
+  return {rows,categories,products,ambiguousNames:[...ambiguousNames],totalRevenue,totalOrders,totalInvest,totalBruto,remainderResolved,eventos,eventoSelecionado,eventRevenue,eventOrders,eventItems,eventAverageTicket:eventOrders?eventRevenue/eventOrders:0,maiorPedido,eventProducts,eventCategories,stockBreath,feiraVendas,feiraResumo};
 }
 
 function setEventoSelecionado(value){eventoSelecionado=value;metricas=calcularMetricas();renderAll()}
@@ -3284,6 +3351,30 @@ function renderPainel(){
   document.getElementById("metric-maior-pedido").textContent=formatMoney(feiraResumo.resultado);
   const note=document.getElementById("fair-result-note");
   if(note)note.innerHTML=`<span><strong>${formatMoney(gastosOperacionais)}</strong> de gastos + <strong>${formatMoney(parseNumber(feiraResumo.custos.investimento))}</strong> em produto = <strong>${formatMoney(feiraResumo.totalCustos)}</strong> de valor da feira.</span><span class="muted">Sobra: ${formatMoney(metricas.eventRevenue)} - ${formatMoney(feiraResumo.totalCustos)} = ${formatMoney(feiraResumo.resultado)}.</span>`;
+  const breath=metricas.stockBreath||{prepared:0,sold:0,remaining:0,percent:0,fairs:null,categories:[]};
+  const breathCopy=document.getElementById("stock-breath-copy");
+  const breathFill=document.getElementById("stock-breath-fill");
+  const breathList=document.getElementById("stock-breath-list");
+  if(breathCopy&&breathFill&&breathList){
+    breathFill.style.width=`${Math.max(0,Math.min(100,breath.percent))}%`;
+    if(!breath.prepared){
+      breathCopy.innerHTML="Preencha os lotes no Estoque para ver o folego.";
+    }else if(!breath.sold){
+      breathCopy.innerHTML=`Ainda nao houve venda nessa feira. Lote preparado: <strong>${formatNumber(breath.prepared)}</strong> unidades.`;
+    }else{
+      const fairsText=breath.fairs===null?"—":formatNumber(breath.fairs,1);
+      breathCopy.innerHTML=`Sobraram <strong>${formatNumber(breath.remaining)}</strong> de <strong>${formatNumber(breath.prepared)}</strong> unidades. Nesse ritmo, dura mais <strong>${fairsText}</strong> feiras.`;
+    }
+    breathList.innerHTML=breath.categories.length?breath.categories.map(cat=>{
+      const fairsText=cat.fairs===null?"sem venda nessa feira":`dura ${formatNumber(cat.fairs,1)} feiras`;
+      const statusClass=cat.fairs!==null&&cat.fairs<1?" low":"";
+      return `<div class="stock-breath-row">
+        <div class="stock-breath-name">${escapeHtml(cat.nome)}</div>
+        <div class="stock-breath-mini" title="${formatNumber(cat.percent,0)}% restante"><span style="width:${Math.max(0,Math.min(100,cat.percent))}%;--breath-color:${cat.cor}"></span></div>
+        <div class="stock-breath-status${statusClass}">${formatNumber(cat.remaining)} sobr. • ${fairsText}</div>
+      </div>`;
+    }).join(""):'<div class="empty">As categorias aparecem quando houver lote ou venda na feira.</div>';
+  }
 
   const totalCategoryUnits=Math.max(metricas.eventCategories.reduce((sum,item)=>sum+item.qty,0),1);
   document.getElementById("painel-barras").innerHTML=metricas.eventCategories.length?metricas.eventCategories.map(item=>`<div class="distribution-segment" style="width:${(item.qty/totalCategoryUnits)*100}%;background:${item.cor}"></div>`).join(""):'';
@@ -3419,7 +3510,7 @@ window.addEventListener("storage",event=>{if(Object.values(STORAGE).includes(eve
     window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
   }
 </script>
-<script id="sync-step1-script" src="./sync-step1.js?v=fair-panel-breakdown-20260721-1"></script>
-<script src="./sync-step1-v2.js?v=fair-panel-breakdown-20260721-1"></script>
+<script id="sync-step1-script" src="./sync-step1.js?v=stock-breath-20260721-1"></script>
+<script src="./sync-step1-v2.js?v=stock-breath-20260721-1"></script>
 </body>
 </html>
