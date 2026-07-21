@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Banca">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<meta name="banca-build" content="header-fix-20260721-1">
+<meta name="banca-build" content="stock-column-sync-20260721-1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -3017,10 +3017,13 @@ function migrarProdutos(){
 function sincronizarEstoque(){
   const byProductId=new Map(estoque.map(row=>[String(row.productId),row]));
   const byCode=new Map(estoque.filter(row=>row.codigo).map(row=>[String(row.codigo).toUpperCase(),row]));
+  const byName=new Map(estoque.filter(row=>row.nome).map(row=>[slugify(row.nome),row]));
   estoque=produtos.map((product,index)=>{
     const code=String(product.codigo||codigoSugerido(index,product)).toUpperCase();
-    const existing=byProductId.get(String(product.id))||byCode.get(code)||{};
-    return {rowId:existing.rowId||("stock-"+String(product.id)),productId:product.id,codigo:product.codigo||codigoSugerido(index,product),estoque:!!existing.estoque,pronto:!!existing.pronto,qtd:parseNumber(existing.qtd),custo:parseNumber(existing.custo)};
+    const existing=byCode.get(code)||byName.get(slugify(product.nome))||byProductId.get(String(product.id))||{};
+    const venda=parseNumber(existing.venda);
+    if(venda>0&&parseNumber(product.preco)!==venda)product.preco=venda;
+    return {rowId:existing.rowId||("stock-"+String(product.id)),productId:product.id,codigo:product.codigo||codigoSugerido(index,product),nome:product.nome,estoque:!!existing.estoque,pronto:!!existing.pronto,qtd:parseNumber(existing.qtd),custo:parseNumber(existing.custo),venda:venda,markup:parseNumber(existing.markup),invest:parseNumber(existing.invest),bruto:parseNumber(existing.bruto)};
   });
   salvarTudo(false);
 }
@@ -3401,7 +3404,7 @@ window.addEventListener("storage",event=>{if(Object.values(STORAGE).includes(eve
     window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
   }
 </script>
-<script id="sync-step1-script" src="./sync-step1.js?v=stock-price-sync-20260721-1"></script>
-<script src="./sync-step1-v2.js?v=stock-price-sync-20260721-1"></script>
+<script id="sync-step1-script" src="./sync-step1.js?v=stock-column-sync-20260721-1"></script>
+<script src="./sync-step1-v2.js?v=stock-column-sync-20260721-1"></script>
 </body>
 </html>

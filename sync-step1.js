@@ -92,6 +92,10 @@ function codeFromRow(row){
   return String(getField(row,['codigo','Código','CODIGO','código','code','Code','CODE','caixa','Caixa','CAIXA'])||'').trim().toUpperCase();
 }
 
+function boolFromStockFlag(value){
+  return /^(sim|true|1|ok|x)$/i.test(String(value||'').trim());
+}
+
 function rowsToCatalog(rows,stockRows){
   var cats=[],catByName={},products=[];
   var productByName={},productByCode={};
@@ -123,7 +127,7 @@ function rowsToCatalog(rows,stockRows){
       }
       return;
     }
-    var product={id:code||String(getField(row,['id','ID'])||(prefix+'-'+(index+1))),codigo:code,nome:nome,preco:price,cat:catId};
+    var product={id:code||String(getField(row,['id_produto','id produto','ID_PRODUTO','id','ID'])||(prefix+'-'+(index+1))),codigo:code,nome:nome,preco:price,cat:catId};
     productByName[key]=product;
     if(code)productByCode[code]=product;
     products.push(product);
@@ -169,14 +173,22 @@ function rowsToStock(rows,products){
     var nome=productNameFromRow(row);
     var code=codeFromRow(row);
     var product=(code&&byCode[code])||byName[norm(nome)]||products[index]||{};
+    var qtd=num(getField(row,['QTD','qtd']));
+    var custo=num(getField(row,['CUSTO','custo']));
+    var venda=num(getField(row,['VENDA','venda']));
     return {
       rowId:'stock-'+String(product.id||code||index+1),
       productId:product.id||code||('sheet-'+(index+1)),
       codigo:code||String(product.codigo||''),
-      estoque:/^(sim|true|1|ok|x)$/i.test(String(getField(row,['estoque','Estoque','ESTOQUE'])||'')),
-      pronto:/^(sim|true|1|ok|x)$/i.test(String(getField(row,['pronto','Pronto','PRONTO'])||'')),
-      qtd:num(getField(row,['qtd','QTD','quantidade','Quantidade','lote','Lote'])),
-      custo:num(getField(row,['custo','Custo','CUSTO']))
+      nome:nome||String(product.nome||''),
+      estoque:boolFromStockFlag(getField(row,['ESTOQUE','estoque'])),
+      pronto:boolFromStockFlag(getField(row,['PRONTO','pronto'])),
+      qtd:qtd,
+      custo:custo,
+      venda:venda,
+      markup:num(getField(row,['MARK-UP','MARK UP','MARKUP','mark-up','mark up','markup'])),
+      invest:num(getField(row,['INVEST','invest'])),
+      bruto:num(getField(row,['VENDA TOTAL','venda total','BRUTO','bruto']))
     };
   }).filter(function(row){return row.productId&&(row.qtd||row.custo||row.codigo||row.estoque||row.pronto)});
 }
