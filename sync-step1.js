@@ -258,15 +258,13 @@ function renderStatus(){
 }
 
 function mount(){
-  var actions=document.querySelector('#screen-resumo .summary-actions');
-  if(actions&&!document.getElementById('banca-sync-card')){
+  var host=document.getElementById('banca-sync-card');
+  var actions=document.querySelector('#screen-caixa-luz .lightbox-card');
+  if(!host&&actions){
     var box=document.createElement('div');
     box.id='banca-sync-card';
     box.style.cssText='margin:14px 0 22px;padding:13px 14px;border:1px solid #d8d7d2;border-radius:12px;background:#fffdfa';
-    actions.parentNode.insertBefore(box,actions.nextSibling);
-    var style=document.createElement('style');
-    style.textContent='.banca-sync-label{font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.45}.banca-sync-copy{margin-top:8px;font-size:12px;line-height:1.35;color:#666}.banca-sync-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.banca-sync-actions button{border:1px solid #bbb7ad;background:#eeece5;border-radius:8px;padding:9px 10px;font-size:10px;font-weight:700;cursor:pointer}.banca-sync-actions button:first-child{background:#1a1a1a;color:#fffdfa;border-color:#1a1a1a}';
-    document.head.appendChild(style);
+    actions.appendChild(box);
   }
   renderStatus();
 }
@@ -275,12 +273,13 @@ window.bancaSyncSales=syncSales;
 window.bancaImportBase=importBase;
 window.bancaConfigureSheets=configureApi;
 window.bancaSyncInfo=syncSales;
+window.bancaSyncRenderStatus=renderStatus;
 window.baixarRelatorioCSV=window.baixarRelatorioCSV||function(){};
 
 migrate();
 newSalesToQueue();
 var oldConfirm=window.confirmarVenda;if(oldConfirm)window.confirmarVenda=function(){var r=oldConfirm.apply(this,arguments);afterSale();return r};
 var oldSummary=window.renderSummary;if(oldSummary)window.renderSummary=function(){var r=oldSummary.apply(this,arguments);mount();return r};
-var oldShow=window.showScreen;if(oldShow)window.showScreen=function(){var r=oldShow.apply(this,arguments);if(arguments[0]==='resumo')setTimeout(mount,0);return r};
+var oldShow=window.showScreen;if(oldShow)window.showScreen=function(){var r=oldShow.apply(this,arguments);if(arguments[0]==='caixa-luz')setTimeout(mount,0);return r};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();

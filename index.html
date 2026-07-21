@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Banca">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<meta name="banca-build" content="stock-breath-20260721-1">
+<meta name="banca-build" content="header-unified-local-20260721-1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -65,16 +65,28 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   width:42px;height:42px;border-radius:11px;
   display:flex;align-items:center;justify-content:center;
   color:#f6f4ed;font-family:'Press Start 2P',monospace;font-size:10px;
-  background:linear-gradient(145deg,#7ba13a,#48671a);
-  border-top:3px solid #a7cf60;border-left:3px solid #93bd50;border-right:3px solid #30440f;border-bottom:4px solid #25370b;
+  background:linear-gradient(145deg,var(--mark-top,#7ba13a),var(--mark-bottom,#48671a));
+  border-top:3px solid var(--mark-light,#a7cf60);border-left:3px solid var(--mark-left,#93bd50);border-right:3px solid var(--mark-dark,#30440f);border-bottom:4px solid var(--mark-shadow,#25370b);
   flex:0 0 auto;
 }
+.environment-mark.caixa-mark{--mark-top:#7ba13a;--mark-bottom:#48671a;--mark-light:#a7cf60;--mark-left:#93bd50;--mark-dark:#30440f;--mark-shadow:#25370b}
+.environment-mark.light-mark{--mark-top:#efb13d;--mark-bottom:#b56c13;--mark-light:#ffd574;--mark-left:#f4c25a;--mark-dark:#7d490d;--mark-shadow:#5f3608}
 .environment-heading{
   display:flex;align-items:center;gap:14px;min-width:0;
 }
+.env-quick-nav{display:flex;align-items:center;gap:3px;flex:0 0 auto}
+.env-quick-btn{
+  width:30px;height:30px;border:1px solid transparent;border-radius:9px;padding:0;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;
+  font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:17px;line-height:1;
+  opacity:.48;filter:grayscale(.35);transition:opacity .14s,background .14s,border-color .14s,transform .14s,filter .14s;
+}
+.env-quick-btn:hover{opacity:1;filter:none;background:#eeece5;border-color:#d8d3c8;transform:translateY(-1px)}
+.env-quick-btn.active{opacity:1;filter:none;background:#fff;border-color:#d4cec0;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.env-quick-btn:active{transform:translateY(1px)}
 
 /* NAV */
-.caixa-owner-bar{
+.caixa-owner-bar,.lightbox-header{
   min-height:66px;display:flex;align-items:center;gap:12px;padding:10px 18px 9px 92px;
   border-bottom:1px solid #ddd;background:rgba(245,244,240,.92);flex-shrink:0;
 }
@@ -91,6 +103,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   border-radius:8px;padding:2px 4px;transition:background .15s,border-color .15s;white-space:nowrap;
 }
 .caixa-owner-name:hover{background:rgba(0,0,0,.04);border-color:#d5d1c6}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.top-backup-btn{
+  width:42px;height:42px;border-radius:11px;border:0;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  font-family:'Press Start 2P',monospace;font-size:9px;line-height:1;text-transform:uppercase;color:#555;
+  background:#deddd8;border-top:3px solid rgba(255,255,255,.45);border-left:3px solid rgba(255,255,255,.25);border-right:3px solid rgba(0,0,0,.18);border-bottom:4px solid rgba(0,0,0,.25);
+  opacity:.7;transition:transform .12s,filter .12s,opacity .12s;
+}
+.top-backup-btn:hover{filter:brightness(1.04);opacity:1}
+.top-backup-btn:active{transform:translateY(2px)}
+.top-backup-btn.recommended{background:#FAC775;color:#412402;opacity:1}
 .nav{display:flex;gap:0;border-bottom:1px solid #ddd;background:#f5f4f0;flex-shrink:0;}
 .nav-btn{background:none;border:none;border-bottom:2px solid transparent;padding:.6rem 1.25rem .85rem;font-size:14px;font-weight:400;color:#666;cursor:pointer;margin-bottom:-1px;transition:color .15s,border-color .15s;text-transform:uppercase;letter-spacing:.04em;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
 .nav-btn:hover{color:#1a1a1a;}
@@ -99,8 +122,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 /* APP SHELL */
 .app{display:flex;flex-direction:column;height:100vh;}
-.app.env-escritorio .nav{display:none;}
-.app.env-escritorio .caixa-owner-bar{display:none;}
+.app.env-escritorio .nav,.app.env-luz .nav{display:none;}
+.app.env-escritorio .caixa-owner-bar,.app.env-luz .caixa-owner-bar{display:none;}
 .screens{flex:1;overflow:hidden;position:relative;}
 .screen{display:none;position:absolute;inset:0;}
 .screen.active{display:flex;}
@@ -436,10 +459,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 @media (max-width:700px){
   html,body{height:100%;overflow:hidden;}
   .app{height:100dvh;}
-  .caixa-owner-bar{min-height:66px;padding:9px 12px 8px 76px;}
+  .caixa-owner-bar,.lightbox-header{min-height:66px;padding:9px 12px 8px 76px;}
   .caixa-owner-line{flex-wrap:wrap;gap:5px 8px;}
   .caixa-owner-title,.caixa-owner-name{font-size:10px;line-height:1.45;}
   .caixa-owner-input{min-width:150px;max-width:calc(100vw - 96px);padding:7px 9px;font-size:12px;}
+  .top-actions{margin-left:auto}
+  .top-backup-btn{width:38px;height:38px;font-size:8px;border-radius:10px}
+  .lightbox-body{padding:1rem;}
   .nav{height:56px;overflow-x:auto;}
   .nav-btn{flex:1;min-width:0;padding:.75rem .45rem .85rem;font-size:13px;white-space:nowrap;}
 
@@ -862,6 +888,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .sheet-tip{font-size:12px;color:#888;margin:.35rem 0 1.25rem;line-height:1.5;}
 #screen-escritorio{flex-direction:column;overflow:hidden;background:#f5f4f0;}
 .escritorio-frame{width:100%;height:100%;border:0;background:#f5f4f0;display:block;flex:1;min-height:0;}
+#screen-caixa-luz{flex-direction:column;overflow:auto;background:#f5f4f0;}
+.lightbox-header{justify-content:space-between;}
+.lightbox-body{padding:1.5rem;display:flex;flex-direction:column;gap:16px;}
+.lightbox-card{padding:18px;border:1px solid #d8d7d2;border-radius:14px;background:#fffdfa;box-shadow:0 12px 24px rgba(48,47,43,.05);}
+.lightbox-card h2{font-family:'Press Start 2P',monospace;font-size:13px;line-height:1.5;text-transform:uppercase;margin-bottom:8px;}
+.lightbox-card p{font-size:13px;color:#666;line-height:1.5;margin-bottom:12px;}
+.banca-sync-label{font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.45}
+.banca-sync-copy{margin-top:8px;font-size:12px;line-height:1.35;color:#666}
+.banca-sync-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.banca-sync-actions button{border:1px solid #bbb7ad;background:#eeece5;border-radius:8px;padding:9px 10px;font-size:10px;font-weight:700;cursor:pointer}
+.banca-sync-actions button:first-child{background:#1a1a1a;color:#fffdfa;border-color:#1a1a1a}
 
 </style>
 </head>
@@ -881,17 +918,29 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
       Escritorio
       <small>estoque e leitura geral da banca</small>
     </button>
+    <button class="env-btn" id="env-btn-luz" type="button" onclick="goToEnvironment('luz')">
+      Caixa de luz
+      <small>integracoes e conexao com o Sheets</small>
+    </button>
   </div>
 </aside>
 <div class="app">
   <header class="caixa-owner-bar" aria-label="Nome da banca">
     <div class="environment-heading">
-      <div class="environment-mark">B</div>
+      <div class="environment-mark caixa-mark">B</div>
+      <nav class="env-quick-nav" aria-label="Trocar ambiente">
+        <button class="env-quick-btn active" data-env-shortcut="caixa" type="button" onclick="goToEnvironment('caixa')" title="Banca" aria-label="Ir para Banca">🎪</button>
+        <button class="env-quick-btn" data-env-shortcut="escritorio" type="button" onclick="goToEnvironment('escritorio')" title="Escritorio" aria-label="Ir para Escritorio">🗂️</button>
+        <button class="env-quick-btn" data-env-shortcut="luz" type="button" onclick="goToEnvironment('luz')" title="Caixa de luz" aria-label="Ir para Caixa de luz">💡</button>
+      </nav>
       <div class="caixa-owner-line">
-        <span class="caixa-owner-title">Banca</span>
+        <span class="caixa-owner-title">Banca da loja</span>
         <input class="caixa-owner-input" id="caixa-owner-input" placeholder="seu nome aqui" onkeydown="handleOwnerKeydown(event)" onblur="salvarOwnerCaixa()">
         <button class="caixa-owner-name" id="caixa-owner-name" type="button" style="display:none" onclick="editarOwnerCaixa()"></button>
       </div>
+    </div>
+    <div class="top-actions">
+      <button class="top-backup-btn" data-top-backup type="button" onclick="abrirModalRelatorio()" title="Backup">OK</button>
     </div>
   </header>
   <div class="nav">
@@ -969,7 +1018,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         <div class="metric"><div class="metric-label">ITENS</div><div class="metric-value" id="total-itens">0</div></div>
       </div>
       <div class="summary-actions">
-        <button class="report-btn sheets" onclick="enviarRelatorioSheets()">SUBIR NO SHEETS</button>
         <button class="report-btn" onclick="abrirModalRelatorio()">BAIXAR RELATÓRIO</button>
       </div>
       <div class="section-label">HISTÓRICO</div>
@@ -1029,6 +1077,35 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
       <iframe id="escritorio-frame" class="escritorio-frame" title="Escritório da banca"></iframe>
     </div>
 
+    <!-- CAIXA DE LUZ -->
+    <div id="screen-caixa-luz" class="screen">
+      <header class="lightbox-header" aria-label="Caixa de luz da loja">
+        <div class="environment-heading">
+          <div class="environment-mark light-mark">C</div>
+          <nav class="env-quick-nav" aria-label="Trocar ambiente">
+            <button class="env-quick-btn" data-env-shortcut="caixa" type="button" onclick="goToEnvironment('caixa')" title="Banca" aria-label="Ir para Banca">🎪</button>
+            <button class="env-quick-btn" data-env-shortcut="escritorio" type="button" onclick="goToEnvironment('escritorio')" title="Escritorio" aria-label="Ir para Escritorio">🗂️</button>
+            <button class="env-quick-btn active" data-env-shortcut="luz" type="button" onclick="goToEnvironment('luz')" title="Caixa de luz" aria-label="Ir para Caixa de luz">💡</button>
+          </nav>
+          <div class="caixa-owner-line">
+            <span class="caixa-owner-title">Caixa de luz da loja</span>
+            <input class="caixa-owner-input" id="luz-owner-input" placeholder="seu nome aqui" onkeydown="handleOwnerKeydown(event)" onblur="salvarOwnerCaixa()">
+            <button class="caixa-owner-name" id="luz-owner-name" type="button" style="display:none" onclick="editarOwnerCaixa('luz')"></button>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="top-backup-btn" data-top-backup type="button" onclick="abrirModalRelatorio()" title="Backup">OK</button>
+        </div>
+      </header>
+      <div class="lightbox-body">
+        <section class="lightbox-card">
+          <h2>Integracoes</h2>
+          <p>Conexao com a base operacional, importacao da base e sincronizacao das vendas.</p>
+          <div id="banca-sync-card"></div>
+        </section>
+      </div>
+    </div>
+
     <!-- PERSONALIZAR -->
     <div id="screen-personalizar" class="screen">
       <div class="personalize-layout">
@@ -1071,7 +1148,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <div class="modal-title">Baixar relatório</div>
     <div class="modal-text">Escolha o arquivo que você quer salvar.</div>
     <div class="modal-actions">
-      <button class="primary" onclick="enviarRelatorioSheets()">Subir no Sheets</button>
       <button class="primary" onclick="baixarRelatorioCSV()">Relatório CSV</button>
       <button onclick="baixarBackupJSON()">Backup JSON</button>
       <button class="cancel" onclick="fecharModalRelatorio()">Cancelar</button>
@@ -1128,6 +1204,21 @@ function syncOfficeOwner(){
   }catch(err){}
 }
 
+function renderOwnerLuz(){
+  const input=document.getElementById('luz-owner-input');
+  const label=document.getElementById('luz-owner-name');
+  if(!input||!label)return;
+  if(ownerName){
+    input.value=ownerName;
+    input.style.display='none';
+    label.style.display='inline-flex';
+    label.textContent=ownerName;
+  }else{
+    input.style.display='inline-flex';
+    label.style.display='none';
+  }
+}
+
 function renderOwnerCaixa(){
   const input=document.getElementById('caixa-owner-input');
   const label=document.getElementById('caixa-owner-name');
@@ -1142,10 +1233,13 @@ function renderOwnerCaixa(){
     input.style.display='inline-flex';
     label.style.display='none';
   }
+  renderOwnerLuz();
 }
 
 function salvarOwnerCaixa(){
-  const input=document.getElementById('caixa-owner-input');
+  const input=document.activeElement&&document.activeElement.id==='luz-owner-input'
+    ?document.getElementById('luz-owner-input')
+    :document.getElementById('caixa-owner-input');
   const nome=normalizeOwnerName(input&&input.value);
   if(!nome)return;
   ownerName=saveOwnerName(nome);
@@ -1153,9 +1247,9 @@ function salvarOwnerCaixa(){
   syncOfficeOwner();
 }
 
-function editarOwnerCaixa(){
-  const input=document.getElementById('caixa-owner-input');
-  const label=document.getElementById('caixa-owner-name');
+function editarOwnerCaixa(scope='caixa'){
+  const input=document.getElementById(scope==='luz'?'luz-owner-input':'caixa-owner-input');
+  const label=document.getElementById(scope==='luz'?'luz-owner-name':'caixa-owner-name');
   if(!input||!label)return;
   input.style.display='inline-flex';
   input.value=ownerName;
@@ -1378,6 +1472,7 @@ function carregarEscritorioFrame(){
   const frame=document.getElementById('escritorio-frame');
   const template=document.getElementById('escritorio-html-template');
   if(!frame||!template)return;
+  frame.onload=()=>{syncOfficeOwner();renderBackupCard();};
   frame.srcdoc=template.innerHTML.trim();
   escritorioFrameCarregado=true;
 }
@@ -1441,16 +1536,26 @@ function feiraDaVenda(data){
 
 function atualizarAmbienteUI(){
   const app=document.querySelector('.app');
-  if(app)app.classList.toggle('env-escritorio',ambienteAtual==='escritorio');
+  if(app){
+    app.classList.toggle('env-escritorio',ambienteAtual==='escritorio');
+    app.classList.toggle('env-luz',ambienteAtual==='luz');
+  }
   const caixaBtn=document.getElementById('env-btn-caixa');
   const escritorioBtn=document.getElementById('env-btn-escritorio');
+  const luzBtn=document.getElementById('env-btn-luz');
   if(caixaBtn)caixaBtn.classList.toggle('active',ambienteAtual==='caixa');
   if(escritorioBtn)escritorioBtn.classList.toggle('active',ambienteAtual==='escritorio');
+  if(luzBtn)luzBtn.classList.toggle('active',ambienteAtual==='luz');
+  document.querySelectorAll('[data-env-shortcut]').forEach(button=>{
+    button.classList.toggle('active',button.dataset.envShortcut===ambienteAtual);
+  });
 }
 
 function goToEnvironment(env){
   if(env==='escritorio'){
     showScreen('escritorio');
+  }else if(env==='luz'){
+    showScreen('caixa-luz');
   }else{
     showScreen('pedidos');
   }
@@ -1465,12 +1570,13 @@ function showScreen(id,btn){
   screen.classList.add('active');
   const targetBtn=btn||document.querySelector(`.nav-btn[data-screen="${id}"]`);
   if(targetBtn)targetBtn.classList.add('active');
-  ambienteAtual=id==='escritorio'?'escritorio':'caixa';
+  ambienteAtual=id==='escritorio'?'escritorio':(id==='caixa-luz'?'luz':'caixa');
   atualizarAmbienteUI();
   if(id==='catalogo'){renderCatManager();renderCatalog();renderCatSelect();}
   if(id==='resumo'){renderSummary();renderLog();}
   if(id==='personalizar'){atualizarArteNaInterface();}
   if(id==='escritorio'){carregarEscritorioFrame();}
+  if(id==='caixa-luz'&&window.bancaSyncRenderStatus){window.bancaSyncRenderStatus();}
 }
 
 function ativarAbasIpad(){
@@ -1912,10 +2018,21 @@ function backupRecomendado(){
 
 function renderBackupCard(){
   const card=document.getElementById('backup-card');
+  const rec=backupRecomendado();
+  document.querySelectorAll('[data-top-backup]').forEach(btn=>{
+    btn.classList.toggle('recommended',rec);
+    btn.textContent=rec?'BK':'OK';
+    btn.title=rec?'Backup recomendado':'Backup OK';
+  });
+  const frame=document.getElementById('escritorio-frame');
+  try{
+    if(frame&&frame.contentWindow&&frame.contentWindow.renderOfficeBackupButton){
+      frame.contentWindow.renderOfficeBackupButton(rec);
+    }
+  }catch(err){}
   if(!card)return;
   const title=document.getElementById('backup-title');
   const btn=document.getElementById('backup-mini-btn');
-  const rec=backupRecomendado();
   card.classList.toggle('recommended',rec);
   card.classList.toggle('ok',!rec);
   title.textContent=rec?'BACKUP RECOMENDADO':'BACKUP OK';
@@ -2484,32 +2601,55 @@ body{
 }
 .app{height:100vh;display:flex;flex-direction:column}
 .topbar{
-  display:flex;align-items:center;justify-content:space-between;gap:16px;
-  padding:14px 18px 12px 92px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:66px;padding:10px 18px 9px 92px;border-bottom:1px solid var(--line);
   background:rgba(245,244,240,.92);backdrop-filter:blur(10px);
+  flex-shrink:0;
 }
-.brand{display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:14px}
 .brand-mark{display:none}
 .environment-mark{
   width:42px;height:42px;border-radius:11px;
   display:flex;align-items:center;justify-content:center;flex:0 0 auto;
   color:#f6f4ed;font-family:"Press Start 2P",monospace;font-size:10px;
-  background:linear-gradient(145deg,#2f8f7a,#17624f);
-  border-top:3px solid #76c4aa;border-left:3px solid #5fb196;border-right:3px solid #0f4a3d;border-bottom:4px solid #0b392f;
+  background:linear-gradient(145deg,var(--mark-top,#2f8f7a),var(--mark-bottom,#17624f));
+  border-top:3px solid var(--mark-light,#76c4aa);border-left:3px solid var(--mark-left,#5fb196);border-right:3px solid var(--mark-dark,#0f4a3d);border-bottom:4px solid var(--mark-shadow,#0b392f);
 }
+.environment-mark.office-mark{--mark-top:#2f8f7a;--mark-bottom:#17624f;--mark-light:#76c4aa;--mark-left:#5fb196;--mark-dark:#0f4a3d;--mark-shadow:#0b392f}
 .environment-heading{display:flex;align-items:center;gap:14px;min-width:0}
-.brand-copy{display:flex;align-items:baseline;gap:14px;flex-wrap:nowrap;min-width:0}
-.brand-copy h1{font-family:"Press Start 2P",monospace;font-size:15px;line-height:1.25;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.env-quick-nav{display:flex;align-items:center;gap:3px;flex:0 0 auto}
+.env-quick-btn{
+  width:30px;height:30px;border:1px solid transparent;border-radius:9px;padding:0;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;
+  font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:17px;line-height:1;
+  opacity:.48;filter:grayscale(.35);transition:opacity .14s,background .14s,border-color .14s,transform .14s,filter .14s;
+}
+.env-quick-btn:hover{opacity:1;filter:none;background:#eeece5;border-color:#d8d3c8;transform:translateY(-1px)}
+.env-quick-btn.active{opacity:1;filter:none;background:#fff;border-color:#d4cec0;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.env-quick-btn:active{transform:translateY(1px)}
+.brand-copy{display:flex;align-items:baseline;gap:8px;flex-wrap:nowrap;min-width:0}
+.brand-copy h1{font-family:"Press Start 2P",monospace;font-size:13px;line-height:1.35;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 .artist-line{display:flex;align-items:baseline;gap:8px;flex-wrap:nowrap;min-width:0}
 .artist-input{
-  min-width:220px;border:1px solid #d5d1c6;border-radius:10px;padding:8px 10px;background:#fff;font:inherit;color:inherit;
+  min-width:200px;border:1px solid #d5d1c6;border-radius:10px;padding:8px 10px;background:#fff;font-size:13px;font-weight:700;color:#1a1a1a;outline:none;
 }
 .artist-name{
   display:inline-flex;align-items:center;cursor:pointer;
-  font-family:"Press Start 2P",monospace;font-size:15px;line-height:1.25;letter-spacing:.04em;text-transform:uppercase;
+  font-family:"Press Start 2P",monospace;font-size:13px;line-height:1.35;letter-spacing:.04em;text-transform:uppercase;
   color:#1a1a1a;background:transparent;border:1px solid transparent;border-radius:8px;padding:2px 4px;transition:background .15s,border-color .15s;white-space:nowrap;
 }
 .artist-name:hover{background:rgba(0,0,0,.04);border-color:#d5d1c6}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.top-backup-btn{
+  width:42px;height:42px;border-radius:11px;border:0;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  font-family:"Press Start 2P",monospace;font-size:9px;line-height:1;text-transform:uppercase;color:#555;
+  background:#deddd8;border-top:3px solid rgba(255,255,255,.45);border-left:3px solid rgba(255,255,255,.25);border-right:3px solid rgba(0,0,0,.18);border-bottom:4px solid rgba(0,0,0,.25);
+  opacity:.7;transition:transform .12s,filter .12s,opacity .12s;
+}
+.top-backup-btn:hover{filter:brightness(1.04);opacity:1}
+.top-backup-btn:active{transform:translateY(2px)}
+.top-backup-btn.recommended{background:#FAC775;color:#412402;opacity:1}
 .btn{
   border:0;cursor:pointer;border-radius:11px;padding:10px 12px;
   font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
@@ -2540,6 +2680,22 @@ body{
 .phrase-card:nth-child(4){background:#efe8ff;border-color:#d2c0ff}
 .phrase-text{font-size:14px;line-height:1.45;font-weight:700}
 .phrase-text strong{font-size:21px;letter-spacing:-.04em}
+.quick-stock-card{padding:16px;background:linear-gradient(135deg,rgba(26,132,112,.1),rgba(255,255,255,.58)),var(--card)}
+.quick-stock-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.quick-stock-title{
+  font-family:"Press Start 2P",monospace;font-size:12px;line-height:1.5;letter-spacing:.05em;text-transform:uppercase;color:#57554f;
+}
+.quick-stock-sort{
+  border:1px solid #d8d2c6;background:#edeae2;color:#4d4a44;border-radius:999px;padding:7px 9px;
+  font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;
+}
+.quick-stock-sort:hover{background:#fffdf6}
+.quick-stock-list{display:flex;flex-direction:column}
+.quick-stock-row{padding:12px 0;border-bottom:1px solid #ece8de}
+.quick-stock-row:last-child{border-bottom:0}
+.quick-stock-row strong{display:block;font-size:14px;line-height:1.35;text-transform:uppercase}
+.quick-stock-row span{display:block;margin-top:4px;font-size:12px;color:var(--muted);line-height:1.4}
+.quick-stock-row.low span{color:#a14539;font-weight:750}
 .sidebar-section{padding:16px}
 .collapse{border-top:1px solid #e4e0d7;padding-top:8px}
 .collapse summary{
@@ -2606,6 +2762,13 @@ body{
 }
 .fair-result-note strong{color:#1f1f1f}
 .fair-result-note .muted{font-weight:650;color:#827f75}
+.event-fold-toggle{
+  width:36px;height:36px;border:1px solid #d8d2c6;border-radius:12px;background:#f4f1e8;color:#5f5b52;
+  font-size:20px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 3px 0 #cfc8bb;
+}
+.event-fold-toggle:hover{background:#fffdf6}
+.fair-panel-details{display:none;margin-top:12px}
+.fair-panel-details.open{display:block}
 .stock-breath{
   margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.72);
   border:1px solid rgba(130,127,117,.2);
@@ -2648,9 +2811,12 @@ body{
 .rank-stats{display:flex;flex-wrap:wrap;gap:8px}
 .rank-stat{font-size:11px;font-weight:700;color:#595750;background:#f4f1e8;border:1px solid #e2ddd2;padding:6px 8px;border-radius:999px}
 .office-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.sales-event-box{display:flex;flex-direction:column;gap:10px;margin-top:14px;max-width:420px}
-.sales-event-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ece8de}
-.sales-event-row:last-child{border-bottom:0}
+.sales-event-box{
+  margin-top:14px;padding:14px;border:1px solid #e2ddd2;border-radius:14px;
+  background:linear-gradient(135deg,rgba(245,201,91,.14),rgba(255,255,255,.72));
+}
+.sales-event-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
+.sales-event-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px;border:1px solid #ece8de;border-radius:12px;background:rgba(255,255,255,.75)}
 .sales-event-value{font-size:14px;font-weight:800;color:#5a564d;white-space:nowrap}
 .fair-list{display:flex;flex-direction:column;gap:14px}
 .fair-card{
@@ -2728,6 +2894,10 @@ th:last-child,td:last-child{border-right:none}
 tr:hover td{background:#fcfbf7}
 .col-number,.sheet-row-num{width:62px;text-align:center;color:#88857d;background:#fafaf8!important}
 .code-cell{font-family:"Press Start 2P",monospace;font-size:9px;line-height:1.4}
+.code-display{
+  display:inline-flex;align-items:center;justify-content:center;min-width:78px;padding:7px 9px;border:1px solid #d8d2c6;border-radius:10px;
+  background:#fbfaf6;font-family:"Press Start 2P",monospace;font-size:9px;line-height:1.4;color:#4f4d47;
+}
 .input{
   width:100%;border:1px solid #d5d1c6;border-radius:10px;padding:9px 10px;background:#fff;font:inherit;color:inherit;
 }
@@ -2741,6 +2911,7 @@ tr:hover td{background:#fcfbf7}
 .sheet-select{
   appearance:none;background:transparent;border:0;width:100%;height:35px;padding:0 .55rem;font-size:13px;color:#1a1a1a;outline:none;
 }
+.stock-save-feedback{font-size:12px;font-weight:800;color:#639922;min-width:64px;text-align:right}
 .stock-table .sheet-name{width:260px}
 .stock-table .sheet-cat{width:190px}
 .stock-table .sheet-flag{width:110px;text-align:center}
@@ -2771,9 +2942,11 @@ tr:hover td{background:#fcfbf7}
   .metrics-grid,.office-grid,.category-cards{grid-template-columns:1fr}
 }
 @media (max-width:720px){
-  .topbar{padding:14px 14px 14px 76px}
-  .brand{flex-direction:column;align-items:flex-start;gap:12px}
-  .brand-copy{align-items:flex-start;flex-wrap:wrap}
+  .topbar{min-height:66px;padding:9px 12px 8px 76px}
+  .brand{flex-direction:row;align-items:center;gap:14px}
+  .brand-copy{align-items:baseline;flex-wrap:wrap;gap:5px 8px}
+  .brand-copy h1,.artist-name{font-size:10px;line-height:1.45}
+  .artist-input{min-width:150px;max-width:calc(100vw - 96px);padding:7px 9px;font-size:12px}
   .metrics-grid,.office-grid,.category-cards{grid-template-columns:1fr}
   .tabs{overflow:auto}
   .tab-btn{white-space:nowrap}
@@ -2786,16 +2959,23 @@ tr:hover td{background:#fcfbf7}
 <div class="app">
   <header class="topbar">
     <div class="brand environment-heading">
-      <div class="environment-mark">E</div>
+      <div class="environment-mark office-mark">E</div>
+      <nav class="env-quick-nav" aria-label="Trocar ambiente">
+        <button class="env-quick-btn" type="button" onclick="parent.goToEnvironment('caixa')" title="Banca" aria-label="Ir para Banca">🎪</button>
+        <button class="env-quick-btn active" type="button" onclick="parent.goToEnvironment('escritorio')" title="Escritorio" aria-label="Ir para Escritorio">🗂️</button>
+        <button class="env-quick-btn" type="button" onclick="parent.goToEnvironment('luz')" title="Caixa de luz" aria-label="Ir para Caixa de luz">💡</button>
+      </nav>
       <div class="brand-copy">
-        <h1>Escritorio</h1>
+        <h1>Escritorio da loja</h1>
         <div class="artist-line">
           <input class="artist-input" id="artist-input" placeholder="seu nome aqui" onkeydown="handleArtistKeydown(event)" onblur="saveArtistName()">
           <button class="artist-name" id="artist-name" type="button" style="display:none" onclick="editArtistName()"></button>
         </div>
       </div>
     </div>
-    <button class="btn secondary" type="button" onclick="sincronizarEscritorio()">Atualizar dados da Caixa</button>
+    <div class="top-actions">
+      <button class="top-backup-btn" data-office-backup type="button" onclick="parent.abrirModalRelatorio&&parent.abrirModalRelatorio()" title="Backup">OK</button>
+    </div>
   </header>
 
   <div class="shell">
@@ -2816,6 +2996,7 @@ tr:hover td{background:#fcfbf7}
                   <select class="event-select" id="event-select" onchange="setEventoSelecionado(this.value)">
                     <option>Sem feira</option>
                   </select>
+                  <button class="event-fold-toggle" id="event-fold-toggle" type="button" onclick="toggleFairPanel()" aria-label="Abrir detalhes da feira">+</button>
                 </div>
               </div>
 
@@ -2855,16 +3036,18 @@ tr:hover td{background:#fcfbf7}
                 </details>
               </div>
 
-              <article class="report-card" style="margin-top:12px">
-                <h3>Distribuicao de produtos no evento</h3>
-                <div class="distribution-line" id="painel-barras"></div>
-                <div class="distribution-legend" id="painel-legenda"></div>
-              </article>
+              <div class="fair-panel-details" id="fair-panel-details">
+                <article class="report-card">
+                  <h3>Distribuicao de produtos no evento</h3>
+                  <div class="distribution-line" id="painel-barras"></div>
+                  <div class="distribution-legend" id="painel-legenda"></div>
+                </article>
 
-              <article class="ranking-card" style="margin-top:12px">
-                <h3>Ranking de produtos</h3>
-                <div class="ranking-list" id="painel-produtos"></div>
-              </article>
+                <article class="ranking-card" style="margin-top:12px">
+                  <h3>Ranking de produtos</h3>
+                  <div class="ranking-list" id="painel-produtos"></div>
+                </article>
+              </div>
             </section>
 
             <section class="section-block">
@@ -2882,7 +3065,7 @@ tr:hover td{background:#fcfbf7}
                 </div>
                 <div class="sales-event-box">
                   <h3>Venda por feira</h3>
-                  <div id="office-feiras"></div>
+                  <div class="sales-event-list" id="office-feiras"></div>
                 </div>
               </article>
 
@@ -2904,7 +3087,8 @@ tr:hover td{background:#fcfbf7}
             <div class="status-line" id="stock-status">0 itens sincronizados</div>
             <div class="stock-actions">
               <button class="btn secondary" type="button" onclick="sincronizarEscritorio()">Sincronizar catalogo</button>
-              <button class="btn primary" type="button" onclick="salvarTudo()">Salvar agora</button>
+              <button class="btn primary" id="stock-save-btn" type="button" onclick="salvarEstoqueAgora()">Salvar agora</button>
+              <span class="stock-save-feedback" id="stock-save-feedback" aria-live="polite"></span>
             </div>
           </div>
 
@@ -2914,8 +3098,8 @@ tr:hover td{background:#fcfbf7}
                 <tr>
                   <th class="sheet-row-num">Item</th>
                   <th class="sheet-small">Codigo</th>
-                  <th class="sheet-name">Item / Nome <span class="muted-tag">da Caixa</span></th>
-                  <th class="sheet-cat">Categoria <span class="muted-tag">da Caixa</span></th>
+                  <th class="sheet-name">Nome</th>
+                  <th class="sheet-cat">Categoria</th>
                   <th class="sheet-flag">Estoque</th>
                   <th class="sheet-flag">Pronto</th>
                   <th class="sheet-small">Qtd</th>
@@ -2950,28 +3134,12 @@ tr:hover td{background:#fcfbf7}
 
     <aside class="sidebar">
       <div class="panel-stack">
-        <section class="board-card board-hero">
-          <div class="hero-title">Painel geral</div>
-          <div class="hero-grid">
-            <div class="phrase-card"><div class="phrase-text"><strong id="hero-produtos">0</strong> produtos no estoque.</div></div>
-            <div class="phrase-card"><div class="phrase-text"><strong id="hero-categorias">0</strong> categorias de produtos.</div></div>
-            <div class="phrase-card"><div class="phrase-text"><strong id="hero-pedidos">0</strong> pedidos na ultima feira.</div></div>
-            <div class="phrase-card"><div class="phrase-text"><strong id="hero-ambiguos">0</strong> produtos ambiguos.</div></div>
+        <section class="board-card quick-stock-card">
+          <div class="quick-stock-head">
+            <div class="quick-stock-title">Estoque rapido</div>
+            <button class="quick-stock-sort" id="quick-stock-sort" type="button" onclick="toggleQuickStockSort()">urgencia</button>
           </div>
-        </section>
-
-        <section class="board-card sidebar-section">
-          <details class="collapse">
-            <summary>Alerta de esgotados</summary>
-            <div class="collapse-body list-clean" id="sidebar-alertas"></div>
-          </details>
-        </section>
-
-        <section class="board-card sidebar-section">
-          <details class="collapse">
-            <summary>Categorias fortes</summary>
-            <div class="collapse-body list-clean" id="sidebar-categorias"></div>
-          </details>
+          <div class="quick-stock-list" id="quick-stock-list"></div>
         </section>
       </div>
     </aside>
@@ -2980,7 +3148,7 @@ tr:hover td{background:#fcfbf7}
 
 <script>
 const STORAGE={cats:"banca_cats",products:"banca_produtos",sales:"banca_vendas",stock:"banca_escritorio_estoque_v1",soldout:"banca_esgotados",artist:"banca_escritorio_artist_v1",fairs:"banca_escritorio_feiras_v1"};
-let categorias=[],produtos=[],vendas=[],estoque=[],esgotados=[],feiras={},metricas=null,eventoSelecionado="",artistName="";
+let categorias=[],produtos=[],vendas=[],estoque=[],esgotados=[],feiras={},metricas=null,eventoSelecionado="",artistName="",quickStockSort="urgencia",fairPanelOpen=false;
 
 function loadJson(key,fallback){try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback}catch(err){return fallback}}
 function saveJson(key,value){localStorage.setItem(key,JSON.stringify(value))}
@@ -3137,7 +3305,27 @@ function calcularMetricas(){
     if(row.sobra!==null)cat.remainder+=row.sobra;
   });
   Object.entries(revenueByCategory).forEach(([key,value])=>{const cat=categoriesMap.get(String(key))||categoriesMap.get("");cat.revenue+=value});
-  const categories=[...categoriesMap.values()].filter(cat=>cat.revenue>0||cat.sold>0||cat.remainder>0).sort((a,b)=>b.revenue-a.revenue||b.sold-a.sold||a.nome.localeCompare(b.nome));
+  const categories=[...categoriesMap.entries()].map(([id,cat])=>({...cat,id:String(id)})).filter(cat=>cat.revenue>0||cat.sold>0||cat.remainder>0).sort((a,b)=>b.revenue-a.revenue||b.sold-a.sold||a.nome.localeCompare(b.nome));
+  const categoryFairSales=new Map();
+  lines.forEach(line=>{
+    const matches=nameIndex.get(line.nomeKey)||[];
+    let catKey=null;
+    if(matches.length===1){
+      catKey=String(matches[0].cat||"");
+    }else if(matches.length>1){
+      const uniqueCats=[...new Set(matches.map(product=>String(product.cat||"")))];
+      if(uniqueCats.length===1)catKey=uniqueCats[0];
+    }
+    if(catKey===null)return;
+    if(!categoryFairSales.has(catKey))categoryFairSales.set(catKey,new Map());
+    const fairMap=categoryFairSales.get(catKey);
+    fairMap.set(line.eventName,(fairMap.get(line.eventName)||0)+line.qty);
+  });
+  const quickStock=categories.filter(cat=>cat.remainder>0).map(cat=>{
+    const fairSales=[...(categoryFairSales.get(String(cat.id))||new Map()).values()].filter(value=>value>0);
+    const avgPerFair=fairSales.length?fairSales.reduce((sum,value)=>sum+value,0)/fairSales.length:0;
+    return {...cat,avgPerFair,fairs:avgPerFair>0?cat.remainder/avgPerFair:null};
+  });
   const products=[...rows].sort((a,b)=>b.revenue-a.revenue||((b.vendido||0)-(a.vendido||0))||a.nome.localeCompare(b.nome));
 
   const eventOrderMap=new Map();
@@ -3226,7 +3414,7 @@ function calcularMetricas(){
     return {...item,custos:{inscricao,investimento,passagem,alimentacao,extras,observacoes:String(custos.observacoes||"")},totalCustos,resultado:item.total-totalCustos,ticketMedio:item.pedidos?item.total/item.pedidos:0};
   });
 
-  return {rows,categories,products,ambiguousNames:[...ambiguousNames],totalRevenue,totalOrders,totalInvest,totalBruto,remainderResolved,eventos,eventoSelecionado,eventRevenue,eventOrders,eventItems,eventAverageTicket:eventOrders?eventRevenue/eventOrders:0,maiorPedido,eventProducts,eventCategories,stockBreath,feiraVendas,feiraResumo};
+  return {rows,categories,products,quickStock,ambiguousNames:[...ambiguousNames],totalRevenue,totalOrders,totalInvest,totalBruto,remainderResolved,eventos,eventoSelecionado,eventRevenue,eventOrders,eventItems,eventAverageTicket:eventOrders?eventRevenue/eventOrders:0,maiorPedido,eventProducts,eventCategories,stockBreath,feiraVendas,feiraResumo};
 }
 
 function setEventoSelecionado(value){eventoSelecionado=value;metricas=calcularMetricas();renderAll()}
@@ -3264,9 +3452,59 @@ function renderArtist(){
     label.style.display="none";
   }
 }
+function renderOfficeBackupButton(recommended=false){
+  document.querySelectorAll("[data-office-backup]").forEach(btn=>{
+    btn.classList.toggle("recommended",!!recommended);
+    btn.textContent=recommended?"BK":"OK";
+    btn.title=recommended?"Backup recomendado":"Backup OK";
+  });
+}
 function showTab(tab,button){document.querySelectorAll(".tab-btn").forEach(item=>item.classList.toggle("active",item===button));document.querySelectorAll(".screen").forEach(screen=>screen.classList.remove("active"));document.getElementById("tab-"+tab).classList.add("active")}
 function updateStockField(productId,field,value){const row=estoque.find(item=>String(item.productId)===String(productId));if(!row)return;if(field==="estoque"||field==="pronto")row[field]=!!value;if(field==="qtd"||field==="custo")row[field]=parseNumber(value);salvarTudo()}
-function updateProductField(productId,field,value){const product=produtos.find(item=>String(item.id)===String(productId));if(!product)return;if(field==="codigo"){product.codigo=String(value||"").trim().toUpperCase()||product.codigo;const row=estoque.find(item=>String(item.productId)===String(productId));if(row)row.codigo=product.codigo}salvarTudo()}
+function categoryOptions(selected){
+  return '<option value="">Sem categoria</option>'+categorias.map(cat=>`<option value="${escapeHtml(String(cat.id))}"${String(cat.id)===String(selected)?" selected":""}>${escapeHtml(cat.nome)}</option>`).join("")+'<option value="__new__">+ nova categoria</option>';
+}
+function createCategoryFromStock(){
+  const nome=prompt("Nome da nova categoria:");
+  const normalized=String(nome||"").trim().toUpperCase();
+  if(!normalized)return null;
+  const existing=categorias.find(cat=>String(cat.nome||"").trim().toUpperCase()===normalized);
+  if(existing)return existing.id;
+  const palette=["#7F77DD","#D4537E","#1D9E75","#EF9F27","#888780","#378ADD","#E24B4A","#639922","#c084fc","#f97316","#06b6d4","#ec4899","#84cc16","#f59e0b","#6366f1"];
+  const cat={id:"c"+Date.now(),nome:normalized,cor:palette[categorias.length%palette.length]};
+  categorias.push(cat);
+  saveJson(STORAGE.cats,categorias);
+  return cat.id;
+}
+function updateProductField(productId,field,value){
+  const product=produtos.find(item=>String(item.id)===String(productId));
+  if(!product)return;
+  const row=estoque.find(item=>String(item.productId)===String(productId));
+  if(field==="nome"){
+    const nome=String(value||"").trim();
+    if(nome){product.nome=nome;if(row)row.nome=nome}
+  }
+  if(field==="cat"){
+    const catId=value==="__new__"?createCategoryFromStock():String(value||"");
+    if(catId===null){renderEstoque();return}
+    product.cat=catId;
+  }
+  if(field==="venda"){
+    const venda=parseNumber(value);
+    product.preco=venda;
+    if(row)row.venda=venda;
+  }
+  salvarTudo();
+}
+function salvarEstoqueAgora(){
+  const button=document.getElementById("stock-save-btn");
+  const feedback=document.getElementById("stock-save-feedback");
+  if(button)button.textContent="Salvando...";
+  salvarTudo();
+  if(button)button.textContent="Salvo";
+  if(feedback)feedback.textContent="salvo";
+  setTimeout(()=>{if(button)button.textContent="Salvar agora";if(feedback)feedback.textContent=""},1400);
+}
 function updateFairCost(nome,field,value){
   if(!nome)return;
   if(!feiras[nome])feiras[nome]={inscricao:0,investimento:0,passagem:0,alimentacao:0,extras:[],observacoes:""};
@@ -3320,24 +3558,44 @@ function removeFairExtra(nome,id){
   fair.extras=fair.extras.filter(item=>String(item.id)!==String(id));
   salvarFeiras();
 }
+function toggleQuickStockSort(){
+  quickStockSort=quickStockSort==="urgencia"?"az":"urgencia";
+  renderSidebar();
+}
+function toggleFairPanel(){
+  fairPanelOpen=!fairPanelOpen;
+  renderFairPanelFold();
+}
+function renderFairPanelFold(){
+  const details=document.getElementById("fair-panel-details");
+  const button=document.getElementById("event-fold-toggle");
+  if(!details||!button)return;
+  details.classList.toggle("open",fairPanelOpen);
+  button.textContent=fairPanelOpen?"-":"+";
+  button.setAttribute("aria-label",fairPanelOpen?"Fechar detalhes da feira":"Abrir detalhes da feira");
+}
 
 function renderSidebar(){
-  document.getElementById("hero-produtos").textContent=formatNumber(produtos.length);
-  document.getElementById("hero-categorias").textContent=formatNumber(categorias.length);
-  document.getElementById("hero-pedidos").textContent=formatNumber(metricas.eventOrders);
-  document.getElementById("hero-ambiguos").textContent=formatNumber(metricas.ambiguousNames.length);
-
-  const alerts=metricas.rows.filter(row=>row.esgotado||(row.sobra!==null&&row.sobra<=2)).sort((a,b)=>(a.esgotado===b.esgotado?((a.sobra??999)-(b.sobra??999)):(a.esgotado?-1:1))).slice(0,5);
-  document.getElementById("sidebar-alertas").innerHTML=alerts.length?alerts.map(row=>{
-    const status=row.esgotado?"marcado na Caixa":"estoque baixo";
-    return `<div class="list-row"><div class="list-copy"><strong>${escapeHtml(row.nome)}</strong><span>${escapeHtml(row.categoria)} • ${status}</span></div><div class="pill ${row.esgotado?"warn":"ok"}">${row.sobra===null?"—":formatNumber(row.sobra)}</div></div>`;
-  }).join(""):'<div class="empty">Nenhum item em alerta agora.</div>';
-
-  const topCats=metricas.categories.slice(0,4);
-  document.getElementById("sidebar-categorias").innerHTML=topCats.length?topCats.map(cat=>`<div class="list-row"><div class="list-copy"><strong>${escapeHtml(cat.nome)}</strong><span>${formatMoney(cat.revenue)} faturados • ${formatNumber(cat.sold)} vendidos</span></div><div class="pill ghost">${formatNumber(cat.remainder)} sobr.</div></div>`).join(""):'<div class="empty">As categorias aparecem aqui quando houver estoque ou vendas.</div>';
+  const button=document.getElementById("quick-stock-sort");
+  const list=document.getElementById("quick-stock-list");
+  if(!button||!list)return;
+  button.textContent=quickStockSort==="urgencia"?"urgencia":"A-Z";
+  const rows=[...(metricas.quickStock||[])];
+  rows.sort((a,b)=>{
+    if(quickStockSort==="az")return a.nome.localeCompare(b.nome);
+    const aScore=a.fairs===null?999999:a.fairs;
+    const bScore=b.fairs===null?999999:b.fairs;
+    return aScore-bScore||a.remainder-b.remainder||a.nome.localeCompare(b.nome);
+  });
+  list.innerHTML=rows.length?rows.slice(0,8).map(row=>{
+    const duration=row.fairs===null?"":` · dura ${formatNumber(row.fairs,1)} feiras`;
+    const low=row.fairs!==null&&row.fairs<1?" low":"";
+    return `<div class="quick-stock-row${low}"><strong>${escapeHtml(row.nome)}</strong><span>estoque ${formatNumber(row.remainder)}${duration}</span></div>`;
+  }).join(""):'<div class="empty">Preencha os lotes no Estoque para ver o resumo rapido.</div>';
 }
 
 function renderPainel(){
+  renderFairPanelFold();
   const eventSelect=document.getElementById("event-select");
   if(eventSelect){
     const options=metricas.eventos.length?metricas.eventos.map(evento=>evento.name):["Sem feira"];
@@ -3479,14 +3737,14 @@ function renderEstoque(){
   document.getElementById("stock-status").textContent=`${formatNumber(estoque.length)} itens sincronizados com o catalogo da Caixa`;
   document.getElementById("stock-tbody").innerHTML=metricas.rows.map((row,index)=>`<tr>
     <td class="sheet-row-num">${String(index+1).padStart(2,"0")}</td>
-    <td><input class="input compact code-cell" value="${escapeHtml(row.codigo)}" onchange="updateProductField('${row.productId}','codigo',this.value)"></td>
-    <td><div class="cell-stack"><strong>${escapeHtml(row.nome)}</strong><span>ID ${escapeHtml(String(row.productId))}</span></div></td>
-    <td>${escapeHtml(row.categoria)}</td>
+    <td><span class="code-display">${escapeHtml(row.codigo)}</span></td>
+    <td><div class="cell-stack"><input class="sheet-input" value="${escapeHtml(row.nome)}" onchange="updateProductField('${row.productId}','nome',this.value)"><span>ID ${escapeHtml(String(row.productId))}</span></div></td>
+    <td><select class="sheet-select" onchange="updateProductField('${row.productId}','cat',this.value)">${categoryOptions(row.categoriaId)}</select></td>
     <td style="text-align:center"><input class="toggle" type="checkbox"${row.estoque?" checked":""} onchange="updateStockField('${row.productId}','estoque',this.checked)"></td>
     <td style="text-align:center"><input class="toggle" type="checkbox"${row.pronto?" checked":""} onchange="updateStockField('${row.productId}','pronto',this.checked)"></td>
     <td><input class="sheet-input price" value="${formatNumber(row.qtd)}" onchange="updateStockField('${row.productId}','qtd',this.value)"></td>
     <td><input class="sheet-input price" value="${formatNumber(row.custo,2)}" onchange="updateStockField('${row.productId}','custo',this.value)"></td>
-    <td>${formatMoney(row.venda)}</td>
+    <td><input class="sheet-input price" value="${formatNumber(row.venda,2)}" onchange="updateProductField('${row.productId}','venda',this.value)"></td>
     <td>${row.markup?formatNumber(row.markup,2):"—"}</td>
     <td>${formatMoney(row.invest)}</td>
     <td>${formatMoney(row.bruto)}</td>
@@ -3510,7 +3768,7 @@ window.addEventListener("storage",event=>{if(Object.values(STORAGE).includes(eve
     window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
   }
 </script>
-<script id="sync-step1-script" src="./sync-step1.js?v=stock-breath-20260721-1"></script>
-<script src="./sync-step1-v2.js?v=stock-breath-20260721-1"></script>
+<script id="sync-step1-script" src="./sync-step1.js?v=header-unified-local-20260721-1"></script>
+<script src="./sync-step1-v2.js?v=header-unified-local-20260721-1"></script>
 </body>
 </html>
