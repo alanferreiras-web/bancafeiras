@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Banca">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<meta name="banca-build" content="stock-column-sync-20260721-1">
+<meta name="banca-build" content="fair-return-panel-20260721-1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -2782,7 +2782,7 @@ tr:hover td{background:#fcfbf7}
           <div class="layout-grid">
             <section class="event-card">
               <div class="event-head">
-                <h2>Faturamento da ultima feira</h2>
+                <h2>Resumo da feira</h2>
                 <div class="event-inline">
                   <select class="event-select" id="event-select" onchange="setEventoSelecionado(this.value)">
                     <option>Sem feira</option>
@@ -2792,19 +2792,19 @@ tr:hover td{background:#fcfbf7}
 
               <div class="metrics-grid" style="margin-top:14px">
                 <article class="metric-card">
-                  <div class="metric-label">Faturamento total</div>
+                  <div class="metric-label">Vendemos</div>
                   <div class="metric-value" id="metric-faturamento">R$ 0,00</div>
                 </article>
                 <article class="metric-card">
-                  <div class="metric-label">Ticket medio</div>
+                  <div class="metric-label">Gastamos</div>
                   <div class="metric-value" id="metric-ticket">R$ 0,00</div>
                 </article>
                 <article class="metric-card">
-                  <div class="metric-label">Itens por pedido</div>
+                  <div class="metric-label">Valor da feira</div>
                   <div class="metric-value" id="metric-itens">0</div>
                 </article>
                 <article class="metric-card">
-                  <div class="metric-label">Compra mais cara</div>
+                  <div class="metric-label">Sobrou</div>
                   <div class="metric-value" id="metric-maior-pedido">R$ 0,00</div>
                 </article>
               </div>
@@ -3266,9 +3266,11 @@ function renderPainel(){
     eventSelect.innerHTML=options.map(nome=>`<option value="${escapeHtml(nome)}"${nome===metricas.eventoSelecionado?" selected":""}>${escapeHtml(nome)}</option>`).join("");
   }
   document.getElementById("metric-faturamento").textContent=formatMoney(metricas.eventRevenue);
-  document.getElementById("metric-ticket").textContent=formatMoney(metricas.eventAverageTicket);
-  document.getElementById("metric-itens").textContent=formatNumber(metricas.eventOrders?metricas.eventItems/metricas.eventOrders:0,2);
-  document.getElementById("metric-maior-pedido").textContent=formatMoney(metricas.maiorPedido);
+  const feiraResumo=metricas.feiraResumo.find(item=>item.nome===metricas.eventoSelecionado)||{custos:{inscricao:0,passagem:0,alimentacao:0,extras:[]},totalCustos:0,resultado:metricas.eventRevenue};
+  const gastosOperacionais=parseNumber(feiraResumo.custos.inscricao)+parseNumber(feiraResumo.custos.passagem)+parseNumber(feiraResumo.custos.alimentacao)+(feiraResumo.custos.extras||[]).reduce((sum,row)=>sum+parseNumber(row.valor),0);
+  document.getElementById("metric-ticket").textContent=formatMoney(gastosOperacionais);
+  document.getElementById("metric-itens").textContent=formatMoney(feiraResumo.totalCustos);
+  document.getElementById("metric-maior-pedido").textContent=formatMoney(feiraResumo.resultado);
 
   const totalCategoryUnits=Math.max(metricas.eventCategories.reduce((sum,item)=>sum+item.qty,0),1);
   document.getElementById("painel-barras").innerHTML=metricas.eventCategories.length?metricas.eventCategories.map(item=>`<div class="distribution-segment" style="width:${(item.qty/totalCategoryUnits)*100}%;background:${item.cor}"></div>`).join(""):'';
@@ -3404,7 +3406,7 @@ window.addEventListener("storage",event=>{if(Object.values(STORAGE).includes(eve
     window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
   }
 </script>
-<script id="sync-step1-script" src="./sync-step1.js?v=stock-column-sync-20260721-1"></script>
-<script src="./sync-step1-v2.js?v=stock-column-sync-20260721-1"></script>
+<script id="sync-step1-script" src="./sync-step1.js?v=fair-return-panel-20260721-1"></script>
+<script src="./sync-step1-v2.js?v=fair-return-panel-20260721-1"></script>
 </body>
 </html>
