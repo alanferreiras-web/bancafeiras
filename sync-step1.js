@@ -89,7 +89,7 @@ function productNameFromRow(row){
 }
 
 function codeFromRow(row){
-  return String(getField(row,['codigo','Código','CODIGO','código','code','Code','CODE'])||'').trim().toUpperCase();
+  return String(getField(row,['codigo','Código','CODIGO','código','code','Code','CODE','caixa','Caixa','CAIXA'])||'').trim().toUpperCase();
 }
 
 function rowsToCatalog(rows,stockRows){
@@ -116,7 +116,11 @@ function rowsToCatalog(rows,stockRows){
     if(existing){
       if(price&&!existing.preco)existing.preco=price;
       if(catId&&!existing.cat)existing.cat=catId;
-      if(code&&!existing.codigo){existing.codigo=code;productByCode[code]=existing}
+      if(code){
+        existing.codigo=code;
+        if(!existing.id||/^sheet-\d+$/i.test(String(existing.id)))existing.id=code;
+        productByCode[code]=existing;
+      }
       return;
     }
     var product={id:code||String(getField(row,['id','ID'])||(prefix+'-'+(index+1))),codigo:code,nome:nome,preco:price,cat:catId};
