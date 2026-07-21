@@ -21,7 +21,14 @@ function latestSales(){return json(localStorage.getItem(SALES_KEY),[])}
 function getQueue(){return json(localStorage.getItem(QUEUE_KEY),[])}
 function saveQueue(q){save(QUEUE_KEY,q)}
 function queueSale(id,at){var q=getQueue(),found=false;for(var i=0;i<q.length;i++){if(q[i].id_venda===id){q[i].acao='upsert';q[i].updated_at=at;found=true}}if(!found)q.push({id_venda:id,acao:'upsert',updated_at:at});saveQueue(q)}
-function getField(row,names){for(var i=0;i<names.length;i++){if(row[names[i]]!==undefined&&row[names[i]]!==null&&row[names[i]]!=='')return row[names[i]]}return ''}
+function fieldKey(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function getField(row,names){
+  for(var i=0;i<names.length;i++){if(row[names[i]]!==undefined&&row[names[i]]!==null&&row[names[i]]!=='')return row[names[i]]}
+  var wanted={};
+  names.forEach(function(name){wanted[fieldKey(name)]=true});
+  for(var key in row){if(wanted[fieldKey(key)]&&row[key]!==undefined&&row[key]!==null&&row[key]!=='')return row[key]}
+  return '';
+}
 function apiConfig(){return {url:String(localStorage.getItem(API_URL_KEY)||'').trim(),token:String(localStorage.getItem(API_TOKEN_KEY)||'').trim()}}
 function apiUrl(action){var cfg=apiConfig();if(!cfg.url||!cfg.token)return '';return cfg.url+(cfg.url.indexOf('?')>-1?'&':'?')+'action='+encodeURIComponent(action)+'&token='+encodeURIComponent(cfg.token)}
 
@@ -77,24 +84,43 @@ function afterSale(){
   },0);
 }
 
-function rowsToCatalog(rows){
+function productNameFromRow(row){
+  return String(getField(row,['produto','Produto','PRODUTO','nome','Nome','NOME','item','Item','ITEM','item nome','ITEM / NOME','ITEM/NOME','Item / Nome','Item/Nome'])||'').trim();
+}
+
+function rowsToCatalog(rows,stockRows){
   var cats=[],catByName={},products=[];
-  rows.forEach(function(row,index){
-    var nome=String(getField(row,['produto','Produto','PRODUTO','nome','Nome','NOME','item','Item','ITEM'])||'').trim();
-    if(!nome)return;
-    var catName=String(getField(row,['categoria','Categoria','CATEGORIA'])||'Sem categoria').trim()||'Sem categoria';
+  var productByName={};
+  function ensureCat(name){
+    var catName=String(name||'Sem categoria').trim()||'Sem categoria';
     var key=norm(catName);
     if(!catByName[key]){
       var id='cat-'+(cats.length+1);
       catByName[key]=id;
       cats.push({id:id,nome:catName.toUpperCase(),cor:['#7F77DD','#D4537E','#1D9E75','#EF9F27','#888780','#639922'][cats.length%6]});
     }
-    products.push({
-      id:String(getField(row,['id','ID','codigo','Código','CODIGO'])||('sheet-'+(index+1))),
-      nome:nome,
-      preco:num(getField(row,['preço','preco','Preço','PRECO','venda','Venda','VENDA','preço_venda','preco_venda'])),
-      cat:catByName[key]
-    });
+    return catByName[key];
+  }
+  function addProduct(row,index,prefix){
+    var nome=productNameFromRow(row);
+    if(!nome)return;
+    var key=norm(nome);
+    var catId=ensureCat(getField(row,['categoria','Categoria','CATEGORIA']));
+    var price=num(getField(row,['preço','preco','Preço','PRECO','venda','Venda','VENDA','preço_venda','preco_venda','preco venda','PREÇO VENDA']));
+    if(productByName[key]){
+      if(price&&!productByName[key].preco)productByName[key].preco=price;
+      if(catId&&!productByName[key].cat)productByName[key].cat=catId;
+      return;
+    }
+    var product={id:String(getField(row,['id','ID','codigo','Código','CODIGO'])||(prefix+'-'+(index+1))),nome:nome,preco:price,cat:catId};
+    productByName[key]=product;
+    products.push(product);
+  }
+  rows.forEach(function(row,index){
+    addProduct(row,index,'sheet');
+  });
+  (stockRows||[]).forEach(function(row,index){
+    addProduct(row,index,'stock');
   });
   return {cats:cats,products:products};
 }
@@ -128,7 +154,7 @@ function rowsToStock(rows,products){
   var byName={};
   products.forEach(function(product){byName[norm(product.nome)]=product});
   return rows.map(function(row,index){
-    var nome=String(getField(row,['nome','Nome','NOME','item','Item','ITEM','produto','Produto'])||'').trim();
+    var nome=productNameFromRow(row);
     var product=byName[norm(nome)]||products[index]||{};
     return {
       rowId:'stock-'+String(product.id||index+1),
@@ -139,7 +165,7 @@ function rowsToStock(rows,products){
       qtd:num(getField(row,['qtd','QTD','quantidade','Quantidade','lote','Lote'])),
       custo:num(getField(row,['custo','Custo','CUSTO']))
     };
-  }).filter(function(row){return row.productId});
+  }).filter(function(row){return row.productId&&(row.qtd||row.custo||row.codigo||row.estoque||row.pronto)});
 }
 
 async function importBase(){
@@ -151,7 +177,7 @@ async function importBase(){
     var response=await fetch(url,{method:'GET'});
     var data=await response.json();
     if(!data.ok)throw new Error(data.error||'Resposta invalida do Sheets.');
-    var catalog=rowsToCatalog(data.catalogo||[]);
+    var catalog=rowsToCatalog(data.catalogo||[],data.estoque||[]);
     var sales=rowsToSales(data.vendas||[]);
     var stock=rowsToStock(data.estoque||[],catalog.products);
     save(CATS_KEY,catalog.cats);
@@ -159,7 +185,7 @@ async function importBase(){
     save(SALES_KEY,sales);
     save(STOCK_KEY,stock);
     saveQueue([]);
-    alert('Base importada: '+catalog.products.length+' produtos, '+catalog.cats.length+' categorias e '+sales.length+' vendas.');
+    alert('Base importada: '+catalog.products.length+' produtos, '+catalog.cats.length+' categorias, '+stock.length+' linhas de estoque e '+sales.length+' vendas.');
     location.reload();
   }catch(err){
     console.error(err);
