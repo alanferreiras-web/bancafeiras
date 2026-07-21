@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Banca">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<meta name="banca-build" content="fair-return-panel-20260721-1">
+<meta name="banca-build" content="fair-panel-breakdown-20260721-1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -2599,6 +2599,13 @@ body{
 .metric-label{font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.4;text-transform:uppercase;color:#827f75}
 .metric-value{margin-top:10px;font-size:29px;font-weight:850;letter-spacing:-.05em;line-height:1}
 .metric-card.small .metric-value{font-size:22px}
+.fair-result-note{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.62);
+  border:1px solid rgba(130,127,117,.22);color:#5f5b52;font-size:12px;font-weight:750;line-height:1.45;
+}
+.fair-result-note strong{color:#1f1f1f}
+.fair-result-note .muted{font-weight:650;color:#827f75}
 .distribution-line{
   margin-top:14px;height:18px;border-radius:999px;overflow:hidden;border:1px solid rgba(0,0,0,.08);display:flex;background:rgba(255,255,255,.55);
 }
@@ -2807,6 +2814,10 @@ tr:hover td{background:#fcfbf7}
                   <div class="metric-label">Sobrou</div>
                   <div class="metric-value" id="metric-maior-pedido">R$ 0,00</div>
                 </article>
+              </div>
+              <div class="fair-result-note" id="fair-result-note">
+                <span><strong>Valor da feira</strong> = gastos do dia + investimento em produto.</span>
+                <span class="muted">Sobra = vendas - valor da feira.</span>
               </div>
 
               <article class="report-card" style="margin-top:12px">
@@ -3271,6 +3282,8 @@ function renderPainel(){
   document.getElementById("metric-ticket").textContent=formatMoney(gastosOperacionais);
   document.getElementById("metric-itens").textContent=formatMoney(feiraResumo.totalCustos);
   document.getElementById("metric-maior-pedido").textContent=formatMoney(feiraResumo.resultado);
+  const note=document.getElementById("fair-result-note");
+  if(note)note.innerHTML=`<span><strong>${formatMoney(gastosOperacionais)}</strong> de gastos + <strong>${formatMoney(parseNumber(feiraResumo.custos.investimento))}</strong> em produto = <strong>${formatMoney(feiraResumo.totalCustos)}</strong> de valor da feira.</span><span class="muted">Sobra: ${formatMoney(metricas.eventRevenue)} - ${formatMoney(feiraResumo.totalCustos)} = ${formatMoney(feiraResumo.resultado)}.</span>`;
 
   const totalCategoryUnits=Math.max(metricas.eventCategories.reduce((sum,item)=>sum+item.qty,0),1);
   document.getElementById("painel-barras").innerHTML=metricas.eventCategories.length?metricas.eventCategories.map(item=>`<div class="distribution-segment" style="width:${(item.qty/totalCategoryUnits)*100}%;background:${item.cor}"></div>`).join(""):'';
@@ -3406,7 +3419,7 @@ window.addEventListener("storage",event=>{if(Object.values(STORAGE).includes(eve
     window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
   }
 </script>
-<script id="sync-step1-script" src="./sync-step1.js?v=fair-return-panel-20260721-1"></script>
-<script src="./sync-step1-v2.js?v=fair-return-panel-20260721-1"></script>
+<script id="sync-step1-script" src="./sync-step1.js?v=fair-panel-breakdown-20260721-1"></script>
+<script src="./sync-step1-v2.js?v=fair-panel-breakdown-20260721-1"></script>
 </body>
 </html>
