@@ -1,25 +1,235 @@
 (function(){
 'use strict';
-var SALES_KEY='banca_vendas',QUEUE_KEY='banca_sync_queue_v1';
+
+var SALES_KEY='banca_vendas';
+var PRODUCTS_KEY='banca_produtos';
+var CATS_KEY='banca_cats';
+var STOCK_KEY='banca_escritorio_estoque_v1';
+var QUEUE_KEY='banca_sync_queue_v1';
+var COUNTER_KEY='banca_counter';
+var API_URL_KEY='banca_sheets_api_url';
+var API_TOKEN_KEY='banca_sheets_api_token';
+
 function json(v,f){try{return JSON.parse(v||'')}catch(e){return f}}
+function save(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function norm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ')}
+function slug(v){v=norm(v||'banca').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');return v||'banca'}
+function num(v){var s=String(v==null?'':v).replace(/R\$/gi,'').replace(/\s/g,'');if(s.indexOf('.')>-1&&s.indexOf(',')>-1)s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else if(s.indexOf(',')>-1)s=s.replace(/\./g,'').replace(',','.');var n=parseFloat(s);return isFinite(n)?n:0}
 function brDateToISO(v){var m=String(v||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?m[3]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0'):new Date().toISOString().slice(0,10)}
-function slug(v){v=String(v||'banca').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');return v||'banca'}
 function idFor(v,i){var n=parseInt(v.num,10);if(!n)n=i+1;return 'banca-'+slug(v.feira||localStorage.getItem('banca_feira_atual')||'banca')+'-'+brDateToISO(v.data)+'-'+String(n).padStart(4,'0')}
-function getQueue(){return json(localStorage.getItem(QUEUE_KEY),[])}
-function saveQueue(q){localStorage.setItem(QUEUE_KEY,JSON.stringify(q))}
-function queueSale(id,at){var q=getQueue(),found=false;for(var i=0;i<q.length;i++){if(q[i].id_venda===id){q[i].acao='upsert';q[i].updated_at=at;found=true}}if(!found)q.push({id_venda:id,acao:'upsert',updated_at:at});saveQueue(q)}
-function migrate(){var list=json(localStorage.getItem(SALES_KEY),[]),changed=false;for(var i=0;i<list.length;i++){var v=list[i];if(!v.id_venda){v.id_venda=idFor(v,i);v.id=v.id_venda;v.origem=v.origem||'histórico';v.syncStatus='importada';v.updatedAt=v.updatedAt||new Date().toISOString();changed=true}}if(changed)localStorage.setItem(SALES_KEY,JSON.stringify(list))}
 function latestSales(){return json(localStorage.getItem(SALES_KEY),[])}
-function newSalesToQueue(){var sales=latestSales(),q=getQueue(),known={};for(var i=0;i<q.length;i++)known[q[i].id_venda]=true;for(var j=0;j<sales.length;j++){var v=sales[j];if(v.syncStatus==='pendente'&&v.id_venda&&!known[v.id_venda])queueSale(v.id_venda,v.updatedAt||new Date().toISOString())}}
-function afterSale(){setTimeout(function(){var sales=latestSales();for(var i=0;i<sales.length;i++){var v=sales[i];if(!v.id_venda){v.id_venda=idFor(v,i);v.id=v.id_venda;v.origem='caixa';v.syncStatus='pendente';v.updatedAt=new Date().toISOString();localStorage.setItem(SALES_KEY,JSON.stringify(sales));queueSale(v.id_venda,v.updatedAt);break}}newSalesToQueue();renderStatus()},0)}
-function csvEscape(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}
-function downloadCSV(){var rows=[['id_venda','origem','data','feira','hora','venda','produto','quantidade','preço_unitário','subtotal','brinde','valor_brindes','ajuste_total','total_final']],sales=latestSales();sales.slice().sort(function(a,b){return (parseInt(a.num,10)||0)-(parseInt(b.num,10)||0)}).forEach(function(v,i){(v.itens||[]).forEach(function(item){var sub=item.brinde?0:(Number(item.preco)||0)*(Number(item.qty)||0);rows.push([v.id_venda||idFor(v,i),v.origem||'',v.data||'',v.feira||'',v.hora||'',v.num||'',item.nome||'',item.qty||0,Number(item.preco||0).toFixed(2),sub.toFixed(2),item.brinde?'sim':'nao',Number(v.valorBrindes||0).toFixed(2),Number(v.ajusteTotal||0).toFixed(2),Number(v.total||0).toFixed(2)])})});var blob=new Blob(['\ufeff'+rows.map(function(r){return r.map(csvEscape).join(';')}).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='relatorio_banca_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},500);if(window.marcarBackupBaixado)window.marcarBackupBaixado();if(window.fecharModalRelatorio)window.fecharModalRelatorio()}
-function norm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,'_')}
-function num(v){var s=String(v||'').replace(/^"|"$/g,'').replace(/R\$/gi,'').replace(/\s/g,'');if(s.indexOf('.')>-1&&s.indexOf(',')>-1)s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else if(s.indexOf(',')>-1)s=s.replace(/\./g,'').replace(',','.');var n=parseFloat(s);return isFinite(n)?n:0}
-function parseCSV(t){var d=t.indexOf(';')>-1?';':',',rows=[],row=[],cell='',q=false;for(var i=0;i<t.length;i++){var c=t.charAt(i),n=t.charAt(i+1);if(c==='"'){if(q&&n==='"'){cell+='"';i++}else q=!q}else if(c===d&&!q){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&n==='\n')i++;row.push(cell);cell='';if(row.join('').trim())rows.push(row);row=[]}else cell+=c}row.push(cell);if(row.join('').trim())rows.push(row);return rows}
-function importCSV(event){var file=event.target.files&&event.target.files[0];if(!file)return;var reader=new FileReader();reader.onload=function(){try{var m=parseCSV(String(reader.result||'').replace(/^\uFEFF/,''));if(m.length<2)throw Error();var h=m[0].map(norm),need=['data','produto','quantidade','preco_unitario','total_final'];for(var z=0;z<need.length;z++)if(h.indexOf(need[z])<0)throw Error();var groups={},ids=[],lines=0;for(var i=1;i<m.length;i++){var r=m[i],get=function(k){var x=h.indexOf(k);return x>-1?String(r[x]||'').trim():''};if(!get('produto'))continue;var fallback={num:get('venda')||get('numero_venda')||i,data:get('data'),hora:get('hora'),feira:get('feira')},id=get('id_venda')||idFor(fallback,i);if(!groups[id]){groups[id]={num:parseInt(fallback.num,10)||fallback.num,id:id,id_venda:id,hora:get('hora'),data:get('data')||new Date().toLocaleDateString('pt-BR'),feira:get('feira')||get('data'),itens:[],total:num(get('total_final')),subtotalOriginal:0,valorBrindes:num(get('valor_brindes')),ajusteTotal:num(get('ajuste_total')),origem:get('origem')||'histórico',syncStatus:'importada',updatedAt:get('atualizado_em')||new Date().toISOString()};ids.push(id)}var b=['sim','true','1'].indexOf(norm(get('brinde')))>-1;groups[id].itens.push({nome:get('produto'),qty:num(get('quantidade'))||1,preco:num(get('preco_unitario')),brinde:b});lines++}if(!ids.length)throw Error();var local=latestSales(),pending={};local.forEach(function(v){if(v.syncStatus==='pendente')pending[v.id_venda]=true});var conflicts=ids.filter(function(id){return pending[id]});var msg='Importar '+ids.length+' vendas e '+lines+' linhas de produtos?';if(conflicts.length)msg+='\n\n'+conflicts.length+' venda(s) pendente(s) no iPad têm o mesmo ID. Usar a versão do CSV?';if(!confirm(msg))return;var incoming={},max=0;ids.forEach(function(id){var v=groups[id];v.subtotalOriginal=v.itens.reduce(function(s,it){return s+(it.brinde?0:it.preco*it.qty)},0);if(!v.total&&v.subtotalOriginal)v.total=v.subtotalOriginal;incoming[id]=v;max=Math.max(max,parseInt(v.num,10)||0)});var merged=local.filter(function(v){return !incoming[v.id_venda]});ids.forEach(function(id){merged.unshift(incoming[id])});localStorage.setItem(SALES_KEY,JSON.stringify(merged));saveQueue(getQueue().filter(function(x){return !incoming[x.id_venda]}));var c=parseInt(localStorage.getItem('banca_counter')||'0',10);if(max>c)localStorage.setItem('banca_counter',String(max));alert(ids.length+' venda(s) importada(s). Nenhum ID foi duplicado.');location.reload()}catch(e){console.error(e);alert('Não consegui importar esse CSV. Use um CSV exportado pela BANCA ou com as colunas obrigatórias.')}event.target.value=''};reader.readAsText(file,'utf-8')}
-function renderStatus(){var old=document.getElementById('banca-sync-card');if(!old)return;var count=getQueue().length;old.innerHTML='<div class="banca-sync-label">'+(count?(count+' '+(count===1?'VENDA PENDENTE':'VENDAS PENDENTES')):'BASE LOCAL')+'</div><div class="banca-sync-copy">'+(count?'Vendas salvas neste iPad e prontas para sincronizar.':'Nenhuma venda aguardando envio.')+'</div><div class="banca-sync-actions"><button onclick="bancaSyncInfo()">SINCRONIZAR VENDAS</button><button onclick="abrirImportadorHistorico()">IMPORTAR BASE</button></div>'}
-function mount(){var actions=document.querySelector('#screen-resumo .summary-actions');if(actions&&!document.getElementById('banca-sync-card')){var box=document.createElement('div');box.id='banca-sync-card';box.style.cssText='margin:14px 0 22px;padding:13px 14px;border:1px solid #d8d7d2;border-radius:12px;background:#fffdfa';actions.parentNode.insertBefore(box,actions.nextSibling);var style=document.createElement('style');style.textContent='.banca-sync-label{font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.45}.banca-sync-copy{margin-top:8px;font-size:12px;line-height:1.35;color:#666}.banca-sync-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.banca-sync-actions button{border:1px solid #bbb7ad;background:#eeece5;border-radius:8px;padding:9px 10px;font-size:10px;font-weight:700;cursor:pointer}.banca-sync-actions button:first-child{background:#1a1a1a;color:#fffdfa;border-color:#1a1a1a}';document.head.appendChild(style)}renderStatus()}
-window.bancaSyncInfo=function(){var n=getQueue().length;alert(n+' '+(n===1?'venda está pendente':'vendas estão pendentes')+' no iPad. A conexão com a planilha será ligada no próximo passo.')};
-migrate();newSalesToQueue();window.baixarRelatorioCSV=downloadCSV;window.importarHistoricoCSV=importCSV;var oldConfirm=window.confirmarVenda;if(oldConfirm)window.confirmarVenda=function(){var r=oldConfirm.apply(this,arguments);afterSale();return r};var oldSummary=window.renderSummary;if(oldSummary)window.renderSummary=function(){var r=oldSummary.apply(this,arguments);mount();return r};var oldShow=window.showScreen;if(oldShow)window.showScreen=function(){var r=oldShow.apply(this,arguments);if(arguments[0]==='resumo')setTimeout(mount,0);return r};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+function getQueue(){return json(localStorage.getItem(QUEUE_KEY),[])}
+function saveQueue(q){save(QUEUE_KEY,q)}
+function queueSale(id,at){var q=getQueue(),found=false;for(var i=0;i<q.length;i++){if(q[i].id_venda===id){q[i].acao='upsert';q[i].updated_at=at;found=true}}if(!found)q.push({id_venda:id,acao:'upsert',updated_at:at});saveQueue(q)}
+function getField(row,names){for(var i=0;i<names.length;i++){if(row[names[i]]!==undefined&&row[names[i]]!==null&&row[names[i]]!=='')return row[names[i]]}return ''}
+function apiConfig(){return {url:String(localStorage.getItem(API_URL_KEY)||'').trim(),token:String(localStorage.getItem(API_TOKEN_KEY)||'').trim()}}
+function apiUrl(action){var cfg=apiConfig();if(!cfg.url||!cfg.token)return '';return cfg.url+(cfg.url.indexOf('?')>-1?'&':'?')+'action='+encodeURIComponent(action)+'&token='+encodeURIComponent(cfg.token)}
+
+function configureApi(){
+  var current=apiConfig();
+  var url=prompt('Cole a URL /exec do Apps Script:',current.url);
+  if(url===null)return false;
+  url=String(url||'').trim();
+  var token=prompt('Cole o token BANCA_API_TOKEN:',current.token);
+  if(token===null)return false;
+  token=String(token||'').trim();
+  if(!url||!token){alert('URL e token sao obrigatorios para conectar com o Sheets.');return false}
+  localStorage.setItem(API_URL_KEY,url);
+  localStorage.setItem(API_TOKEN_KEY,token);
+  renderStatus();
+  alert('Conexao salva neste navegador.');
+  return true;
+}
+
+function ensureConfig(){
+  var cfg=apiConfig();
+  if(cfg.url&&cfg.token)return true;
+  return configureApi();
+}
+
+function migrate(){
+  var list=latestSales(),changed=false;
+  for(var i=0;i<list.length;i++){
+    var v=list[i];
+    if(!v.id_venda){v.id_venda=idFor(v,i);v.id=v.id_venda;v.origem=v.origem||'historico';v.syncStatus='importada';v.updatedAt=v.updatedAt||new Date().toISOString();changed=true}
+  }
+  if(changed)save(SALES_KEY,list);
+}
+
+function newSalesToQueue(){
+  var sales=latestSales(),q=getQueue(),known={};
+  for(var i=0;i<q.length;i++)known[q[i].id_venda]=true;
+  for(var j=0;j<sales.length;j++){
+    var v=sales[j];
+    if(v.syncStatus==='pendente'&&v.id_venda&&!known[v.id_venda])queueSale(v.id_venda,v.updatedAt||new Date().toISOString());
+  }
+}
+
+function afterSale(){
+  setTimeout(function(){
+    var sales=latestSales();
+    for(var i=0;i<sales.length;i++){
+      var v=sales[i];
+      if(!v.id_venda){v.id_venda=idFor(v,i);v.id=v.id_venda;v.origem='caixa';v.syncStatus='pendente';v.updatedAt=new Date().toISOString();save(SALES_KEY,sales);queueSale(v.id_venda,v.updatedAt);break}
+    }
+    newSalesToQueue();
+    renderStatus();
+  },0);
+}
+
+function rowsToCatalog(rows){
+  var cats=[],catByName={},products=[];
+  rows.forEach(function(row,index){
+    var nome=String(getField(row,['produto','Produto','PRODUTO','nome','Nome','NOME','item','Item','ITEM'])||'').trim();
+    if(!nome)return;
+    var catName=String(getField(row,['categoria','Categoria','CATEGORIA'])||'Sem categoria').trim()||'Sem categoria';
+    var key=norm(catName);
+    if(!catByName[key]){
+      var id='cat-'+(cats.length+1);
+      catByName[key]=id;
+      cats.push({id:id,nome:catName.toUpperCase(),cor:['#7F77DD','#D4537E','#1D9E75','#EF9F27','#888780','#639922'][cats.length%6]});
+    }
+    products.push({
+      id:String(getField(row,['id','ID','codigo','Código','CODIGO'])||('sheet-'+(index+1))),
+      nome:nome,
+      preco:num(getField(row,['preço','preco','Preço','PRECO','venda','Venda','VENDA','preço_venda','preco_venda'])),
+      cat:catByName[key]
+    });
+  });
+  return {cats:cats,products:products};
+}
+
+function rowsToSales(rows){
+  var grouped={},order=[];
+  rows.forEach(function(row,index){
+    var id=String(getField(row,['id_venda','ID_VENDA'])||'').trim();
+    var produto=String(getField(row,['produto','Produto','PRODUTO'])||'').trim();
+    if(!produto)return;
+    if(!id)id=idFor({feira:getField(row,['feira','Feira','FEIRA']),data:getField(row,['data','Data','DATA']),num:getField(row,['número_venda','numero_venda','venda','Venda'])},index);
+    if(!grouped[id]){
+      grouped[id]={id:id,id_venda:id,origem:String(getField(row,['origem','Origem'])||'sheets'),data:String(getField(row,['data','Data','DATA'])||''),hora:String(getField(row,['hora','Hora','HORA'])||''),feira:String(getField(row,['feira','Feira','FEIRA'])||''),num:getField(row,['número_venda','numero_venda','venda','Venda'])||order.length+1,itens:[],total:0,subtotalOriginal:0,valorBrindes:num(getField(row,['valor_brindes','valorBrindes'])),ajusteTotal:num(getField(row,['ajuste_total','ajusteTotal'])),syncStatus:'importada',updatedAt:String(getField(row,['atualizado_em','updatedAt'])||new Date().toISOString())};
+      order.push(id);
+    }
+    var brinde=/^(sim|true|1)$/i.test(String(getField(row,['brinde','Brinde','BRINDE'])||''));
+    var qty=num(getField(row,['quantidade','Quantidade','QUANTIDADE','qtd','QTD']))||1;
+    var preco=num(getField(row,['preço_unitário','preco_unitario','Preço Unitário','PRECO_UNITARIO','preco','PRECO']));
+    grouped[id].itens.push({nome:produto,qty:qty,preco:preco,brinde:brinde});
+    grouped[id].subtotalOriginal+=brinde?0:qty*preco;
+    var total=num(getField(row,['total_final','total','Total','TOTAL']));
+    if(total)grouped[id].total=total;
+  });
+  var sales=order.map(function(id){var sale=grouped[id];if(!sale.total)sale.total=sale.subtotalOriginal+sale.ajusteTotal;return sale});
+  var max=0;sales.forEach(function(sale){max=Math.max(max,parseInt(sale.num,10)||0)});
+  if(max)localStorage.setItem(COUNTER_KEY,String(max));
+  return sales;
+}
+
+function rowsToStock(rows,products){
+  var byName={};
+  products.forEach(function(product){byName[norm(product.nome)]=product});
+  return rows.map(function(row,index){
+    var nome=String(getField(row,['nome','Nome','NOME','item','Item','ITEM','produto','Produto'])||'').trim();
+    var product=byName[norm(nome)]||products[index]||{};
+    return {
+      rowId:'stock-'+String(product.id||index+1),
+      productId:product.id||('sheet-'+(index+1)),
+      codigo:String(getField(row,['codigo','Código','CODIGO'])||product.codigo||''),
+      estoque:/^(sim|true|1|ok|x)$/i.test(String(getField(row,['estoque','Estoque','ESTOQUE'])||'')),
+      pronto:/^(sim|true|1|ok|x)$/i.test(String(getField(row,['pronto','Pronto','PRONTO'])||'')),
+      qtd:num(getField(row,['qtd','QTD','quantidade','Quantidade','lote','Lote'])),
+      custo:num(getField(row,['custo','Custo','CUSTO']))
+    };
+  }).filter(function(row){return row.productId});
+}
+
+async function importBase(){
+  if(!ensureConfig())return;
+  var url=apiUrl('base');
+  if(!url)return;
+  setBusy('Importando base do Sheets...');
+  try{
+    var response=await fetch(url,{method:'GET'});
+    var data=await response.json();
+    if(!data.ok)throw new Error(data.error||'Resposta invalida do Sheets.');
+    var catalog=rowsToCatalog(data.catalogo||[]);
+    var sales=rowsToSales(data.vendas||[]);
+    var stock=rowsToStock(data.estoque||[],catalog.products);
+    save(CATS_KEY,catalog.cats);
+    save(PRODUCTS_KEY,catalog.products);
+    save(SALES_KEY,sales);
+    save(STOCK_KEY,stock);
+    saveQueue([]);
+    alert('Base importada: '+catalog.products.length+' produtos, '+catalog.cats.length+' categorias e '+sales.length+' vendas.');
+    location.reload();
+  }catch(err){
+    console.error(err);
+    alert('Nao consegui importar a base. Confira URL /exec, token e permissao do Apps Script.\n\n'+(err&&err.message?err.message:err));
+  }finally{setBusy('')}
+}
+
+async function syncSales(){
+  newSalesToQueue();
+  if(!ensureConfig())return;
+  var queue=getQueue();
+  if(!queue.length){alert('Nenhuma venda pendente para sincronizar.');return}
+  var byId={},sales=latestSales();
+  sales.forEach(function(sale){if(sale.id_venda)byId[sale.id_venda]=sale});
+  var payload=queue.map(function(item){return byId[item.id_venda]}).filter(Boolean);
+  if(!payload.length){saveQueue([]);renderStatus();alert('Fila limpa. Nenhuma venda pendente encontrada.');return}
+  setBusy('Sincronizando vendas...');
+  try{
+    var cfg=apiConfig();
+    var response=await fetch(cfg.url,{method:'POST',body:JSON.stringify({token:cfg.token,action:'upsertVendas',vendas:payload})});
+    var data=await response.json();
+    if(!data.ok)throw new Error(data.error||'Resposta invalida do Sheets.');
+    var sent={};payload.forEach(function(sale){sent[sale.id_venda]=true;sale.syncStatus='sincronizada';sale.updatedAt=sale.updatedAt||new Date().toISOString()});
+    save(SALES_KEY,sales);
+    saveQueue(getQueue().filter(function(item){return !sent[item.id_venda]}));
+    renderStatus();
+    alert('Vendas sincronizadas: '+payload.length+'.');
+  }catch(err){
+    console.error(err);
+    alert('Nao consegui sincronizar. Confira URL /exec, token e permissao do Apps Script.\n\n'+(err&&err.message?err.message:err));
+  }finally{setBusy('')}
+}
+
+function setBusy(text){
+  var box=document.getElementById('banca-sync-copy');
+  if(box&&text)box.textContent=text;
+  if(!text)renderStatus();
+}
+
+function renderStatus(){
+  var old=document.getElementById('banca-sync-card');
+  if(!old)return;
+  var count=getQueue().length,cfg=apiConfig();
+  old.innerHTML='<div class="banca-sync-label">'+(count?(count+' '+(count===1?'VENDA PENDENTE':'VENDAS PENDENTES')):'BASE LOCAL')+'</div><div class="banca-sync-copy" id="banca-sync-copy">'+(cfg.url?'Sheets configurado neste navegador.':'Configure o Sheets para importar a base ou sincronizar vendas.')+'</div><div class="banca-sync-actions"><button onclick="bancaSyncSales()">SINCRONIZAR VENDAS</button><button onclick="bancaImportBase()">IMPORTAR BASE</button><button onclick="bancaConfigureSheets()">RECONFIGURAR SHEETS</button></div>';
+}
+
+function mount(){
+  var actions=document.querySelector('#screen-resumo .summary-actions');
+  if(actions&&!document.getElementById('banca-sync-card')){
+    var box=document.createElement('div');
+    box.id='banca-sync-card';
+    box.style.cssText='margin:14px 0 22px;padding:13px 14px;border:1px solid #d8d7d2;border-radius:12px;background:#fffdfa';
+    actions.parentNode.insertBefore(box,actions.nextSibling);
+    var style=document.createElement('style');
+    style.textContent='.banca-sync-label{font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.45}.banca-sync-copy{margin-top:8px;font-size:12px;line-height:1.35;color:#666}.banca-sync-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.banca-sync-actions button{border:1px solid #bbb7ad;background:#eeece5;border-radius:8px;padding:9px 10px;font-size:10px;font-weight:700;cursor:pointer}.banca-sync-actions button:first-child{background:#1a1a1a;color:#fffdfa;border-color:#1a1a1a}';
+    document.head.appendChild(style);
+  }
+  renderStatus();
+}
+
+window.bancaSyncSales=syncSales;
+window.bancaImportBase=importBase;
+window.bancaConfigureSheets=configureApi;
+window.bancaSyncInfo=syncSales;
+window.baixarRelatorioCSV=window.baixarRelatorioCSV||function(){};
+
+migrate();
+newSalesToQueue();
+var oldConfirm=window.confirmarVenda;if(oldConfirm)window.confirmarVenda=function(){var r=oldConfirm.apply(this,arguments);afterSale();return r};
+var oldSummary=window.renderSummary;if(oldSummary)window.renderSummary=function(){var r=oldSummary.apply(this,arguments);mount();return r};
+var oldShow=window.showScreen;if(oldShow)window.showScreen=function(){var r=oldShow.apply(this,arguments);if(arguments[0]==='resumo')setTimeout(mount,0);return r};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
