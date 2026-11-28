@@ -45,13 +45,13 @@ Em 2026-07-14, a integração já está funcionando nos dois sentidos:
 
 ## Conectar a PWA
 
-1. Abra a tela **Resumo** da BANCA.
-2. Clique em **RECONFIGURAR SHEETS**.
+1. Toque no botão 💾 no canto superior direito da BANCA.
+2. Toque em **Trocar conexão**.
 3. Cole a URL `/exec` da implantação.
 4. Cole o mesmo valor definido em `BANCA_API_TOKEN`.
 5. Aguarde a mensagem de teste bem-sucedido.
-6. Use **SINCRONIZAR VENDAS** para enviar somente a fila pendente.
-7. Use **IMPORTAR BASE** para puxar histórico, catálogo e estoque da planilha para a BANCA.
+6. Use **Salvar na planilha** para enviar somente a fila pendente.
+7. Use **Puxar dados da planilha** para puxar histórico, catálogo e estoque da planilha para a BANCA.
 
 ## Teste de saúde
 

@@ -34,17 +34,17 @@ function apiUrl(action){var cfg=apiConfig();if(!cfg.url||!cfg.token)return '';re
 
 function configureApi(){
   var current=apiConfig();
-  var url=prompt('Cole a URL /exec do Apps Script:',current.url);
+  var url=prompt('Cole o endereço da planilha (termina em /exec):',current.url);
   if(url===null)return false;
   url=String(url||'').trim();
-  var token=prompt('Cole o token BANCA_API_TOKEN:',current.token);
+  var token=prompt('Cole a senha da planilha (BANCA_API_TOKEN):',current.token);
   if(token===null)return false;
   token=String(token||'').trim();
-  if(!url||!token){alert('URL e token sao obrigatorios para conectar com o Sheets.');return false}
+  if(!url||!token){alert('Preciso do endereço e da senha da planilha para conectar.');return false}
   localStorage.setItem(API_URL_KEY,url);
   localStorage.setItem(API_TOKEN_KEY,token);
   renderStatus();
-  alert('Conexao salva neste navegador.');
+  alert('Planilha conectada neste aparelho.');
   return true;
 }
 
@@ -64,12 +64,13 @@ function migrate(){
 }
 
 function newSalesToQueue(){
-  var sales=latestSales(),q=getQueue(),known={};
+  var sales=latestSales(),q=getQueue(),known={},added=false;
   for(var i=0;i<q.length;i++)known[q[i].id_venda]=true;
   for(var j=0;j<sales.length;j++){
     var v=sales[j];
-    if(v.syncStatus==='pendente'&&v.id_venda&&!known[v.id_venda])queueSale(v.id_venda,v.updatedAt||new Date().toISOString());
+    if(v.syncStatus==='pendente'&&v.id_venda&&!known[v.id_venda]){q.push({id_venda:v.id_venda,acao:'upsert',updated_at:v.updatedAt||new Date().toISOString()});known[v.id_venda]=true;added=true}
   }
+  if(added)saveQueue(q);
 }
 
 function afterSale(){
@@ -210,11 +211,11 @@ async function importBase(){
     save(SALES_KEY,sales);
     save(STOCK_KEY,stock);
     saveQueue([]);
-    alert('Base importada: '+catalog.products.length+' produtos, '+catalog.cats.length+' categorias, '+stock.length+' linhas de estoque e '+sales.length+' vendas.');
+    alert('Pronto! Puxei da planilha: '+catalog.products.length+' produtos, '+catalog.cats.length+' categorias e '+sales.length+' vendas.');
     location.reload();
   }catch(err){
     console.error(err);
-    alert('Nao consegui importar a base. Confira URL /exec, token e permissao do Apps Script.\n\n'+(err&&err.message?err.message:err));
+    alert('Não deu para puxar os dados da planilha. Confira se o aparelho está com internet e tente de novo. Se continuar, toque em "Trocar conexão".');
   }finally{setBusy('')}
 }
 
@@ -222,11 +223,11 @@ async function syncSales(){
   newSalesToQueue();
   if(!ensureConfig())return;
   var queue=getQueue();
-  if(!queue.length){alert('Nenhuma venda pendente para sincronizar.');return}
+  if(!queue.length){alert('Tudo já está salvo na planilha.');return}
   var byId={},sales=latestSales();
   sales.forEach(function(sale){if(sale.id_venda)byId[sale.id_venda]=sale});
   var payload=queue.map(function(item){return byId[item.id_venda]}).filter(Boolean);
-  if(!payload.length){saveQueue([]);renderStatus();alert('Fila limpa. Nenhuma venda pendente encontrada.');return}
+  if(!payload.length){saveQueue([]);renderStatus();alert('Tudo já está salvo na planilha.');return}
   setBusy('Sincronizando vendas...');
   try{
     var cfg=apiConfig();
@@ -236,50 +237,30 @@ async function syncSales(){
     var sent={};payload.forEach(function(sale){sent[sale.id_venda]=true;sale.syncStatus='sincronizada';sale.updatedAt=sale.updatedAt||new Date().toISOString()});
     save(SALES_KEY,sales);
     saveQueue(getQueue().filter(function(item){return !sent[item.id_venda]}));
-    renderStatus();
-    alert('Vendas sincronizadas: '+payload.length+'.');
+    if(window.marcarBackupBaixado)window.marcarBackupBaixado();
+    alert(payload.length===1?'1 venda salva na planilha.':payload.length+' vendas salvas na planilha.');
   }catch(err){
     console.error(err);
-    alert('Nao consegui sincronizar. Confira URL /exec, token e permissao do Apps Script.\n\n'+(err&&err.message?err.message:err));
+    alert('Não deu para salvar na planilha. Confira se o aparelho está com internet e tente de novo. Se continuar, toque em "Trocar conexão".');
   }finally{setBusy('')}
 }
 
-function setBusy(text){
-  var box=document.getElementById('banca-sync-copy');
-  if(box&&text)box.textContent=text;
-  if(!text)renderStatus();
-}
+function setBusy(text){if(!text)renderStatus()}
 
+// Atualiza o botao 💾 (contador de vendas nao enviadas).
 function renderStatus(){
-  var old=document.getElementById('banca-sync-card');
-  if(!old)return;
-  var count=getQueue().length,cfg=apiConfig();
-  old.innerHTML='<div class="banca-sync-label">'+(count?(count+' '+(count===1?'VENDA PENDENTE':'VENDAS PENDENTES')):'BASE LOCAL')+'</div><div class="banca-sync-copy" id="banca-sync-copy">'+(cfg.url?'Sheets configurado neste navegador.':'Configure o Sheets para importar a base ou sincronizar vendas.')+'</div><div class="banca-sync-actions"><button onclick="bancaSyncSales()">SINCRONIZAR VENDAS</button><button onclick="bancaImportBase()">IMPORTAR BASE</button><button onclick="bancaConfigureSheets()">RECONFIGURAR SHEETS</button></div>';
-}
-
-function mount(){
-  var host=document.getElementById('banca-sync-card');
-  var actions=document.querySelector('#screen-caixa-luz .lightbox-card');
-  if(!host&&actions){
-    var box=document.createElement('div');
-    box.id='banca-sync-card';
-    box.style.cssText='margin:14px 0 22px;padding:13px 14px;border:1px solid #d8d7d2;border-radius:12px;background:#fffdfa';
-    actions.appendChild(box);
-  }
-  renderStatus();
+  try{if(window.renderBackupCard)window.renderBackupCard()}catch(e){}
 }
 
 window.bancaSyncSales=syncSales;
 window.bancaImportBase=importBase;
 window.bancaConfigureSheets=configureApi;
 window.bancaSyncInfo=syncSales;
-window.bancaSyncRenderStatus=renderStatus;
+window.bancaPendingCount=function(){return getQueue().length};
 window.baixarRelatorioCSV=window.baixarRelatorioCSV||function(){};
 
 migrate();
 newSalesToQueue();
 var oldConfirm=window.confirmarVenda;if(oldConfirm)window.confirmarVenda=function(){var r=oldConfirm.apply(this,arguments);afterSale();return r};
-var oldSummary=window.renderSummary;if(oldSummary)window.renderSummary=function(){var r=oldSummary.apply(this,arguments);mount();return r};
-var oldShow=window.showScreen;if(oldShow)window.showScreen=function(){var r=oldShow.apply(this,arguments);if(arguments[0]==='caixa-luz')setTimeout(mount,0);return r};
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderStatus);else renderStatus();
 })();

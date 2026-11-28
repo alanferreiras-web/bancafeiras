@@ -10,120 +10,65 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Banca">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<meta name="banca-build" content="header-unified-local-20260721-1">
+<meta name="banca-build" content="visual-simples-20261127-1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
+/* TONS NEUTROS: escala unica de cinzas/cremes. Cores com saturacao (categorias, acoes, alertas) ficam como estao. */
+:root{--tone-ink:#1a1a1a;--tone-text:#4d4a44;--tone-muted:#6b685f;--tone-soft:#6e6a61;--tone-line-strong:#bbb7ad;--tone-line:#dcd8cd;--tone-surface:#eceae3;--tone-paper:#f5f4f0;--tone-card:#fffdfa;}
+
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{height:100%;overflow:hidden;}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4f0;color:#1a1a1a;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--tone-paper);color:var(--tone-ink);}
 
 /* ENV MENU */
-.env-toggle{
-  position:fixed;top:14px;left:14px;z-index:80;
-  width:50px;height:50px;border:none;border-radius:14px;cursor:pointer;
-  background:#fffdfa;color:#1a1a1a;box-shadow:0 10px 24px rgba(0,0,0,.12);
-  border:1px solid #d8d7d2;display:flex;align-items:center;justify-content:center;
-}
-.env-toggle-lines{
-  width:20px;height:14px;display:flex;flex-direction:column;justify-content:space-between;
-}
-.env-toggle-lines span{display:block;height:2px;border-radius:999px;background:#1a1a1a;}
-.env-drawer{
-  position:fixed;top:0;left:0;bottom:0;width:min(280px,82vw);z-index:85;
-  background:linear-gradient(180deg,#fffdfa 0%,#f3f0e8 100%);
-  border-right:1px solid #d8d7d2;box-shadow:16px 0 40px rgba(0,0,0,.14);
-  transform:translateX(-100%);transition:transform .22s ease;
-  padding:82px 18px 18px;display:flex;flex-direction:column;gap:16px;
-}
-.env-drawer.open{transform:translateX(0);}
-.env-backdrop{
-  position:fixed;inset:0;background:rgba(26,26,26,.18);z-index:84;
-  opacity:0;pointer-events:none;transition:opacity .22s ease;
-}
-.env-backdrop.open{opacity:1;pointer-events:auto;}
-.env-drawer-title{
-  font-family:'Press Start 2P',monospace;font-size:11px;line-height:1.5;
-  color:#6b685f;text-transform:uppercase;
-}
-.env-switch{display:flex;flex-direction:column;gap:10px;}
-.env-btn{
-  width:100%;border:none;cursor:pointer;text-align:left;
-  border-radius:18px;padding:16px 18px;background:#f2efe7;color:#4f4c45;
-  border:1px solid #d9d3c6;transition:transform .12s ease,background .12s ease,border-color .12s ease,color .12s ease;
-}
-.env-btn:hover{transform:translateY(-1px);background:#f8f5ee;color:#1a1a1a;}
-.env-btn.active{
-  background:linear-gradient(135deg,#719b2f,#57791f);
-  color:#f8f6ef;border-color:#466217;
-}
-.env-btn small{
-  display:block;margin-top:5px;font-size:12px;letter-spacing:.01em;opacity:.82;text-transform:none;
-}
 
-.environment-mark{
-  width:42px;height:42px;border-radius:11px;
-  display:flex;align-items:center;justify-content:center;
-  color:#f6f4ed;font-family:'Press Start 2P',monospace;font-size:10px;
-  background:linear-gradient(145deg,var(--mark-top,#7ba13a),var(--mark-bottom,#48671a));
-  border-top:3px solid var(--mark-light,#a7cf60);border-left:3px solid var(--mark-left,#93bd50);border-right:3px solid var(--mark-dark,#30440f);border-bottom:4px solid var(--mark-shadow,#25370b);
-  flex:0 0 auto;
-}
-.environment-mark.caixa-mark{--mark-top:#7ba13a;--mark-bottom:#48671a;--mark-light:#a7cf60;--mark-left:#93bd50;--mark-dark:#30440f;--mark-shadow:#25370b}
-.environment-mark.light-mark{--mark-top:#efb13d;--mark-bottom:#b56c13;--mark-light:#ffd574;--mark-left:#f4c25a;--mark-dark:#7d490d;--mark-shadow:#5f3608}
 .environment-heading{
   display:flex;align-items:center;gap:14px;min-width:0;
 }
-.env-quick-nav{display:flex;align-items:center;gap:3px;flex:0 0 auto}
+.env-quick-nav{display:flex;align-items:center;flex:0 0 auto}
 .env-quick-btn{
-  width:30px;height:30px;border:1px solid transparent;border-radius:9px;padding:0;
-  display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;
-  font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:17px;line-height:1;
-  opacity:.48;filter:grayscale(.35);transition:opacity .14s,background .14s,border-color .14s,transform .14s,filter .14s;
-}
-.env-quick-btn:hover{opacity:1;filter:none;background:#eeece5;border-color:#d8d3c8;transform:translateY(-1px)}
-.env-quick-btn.active{opacity:1;filter:none;background:#fff;border-color:#d4cec0;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+  display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;line-height:1;transition:opacity .14s,background .14s,border-color .14s,transform .14s,filter .14s}
+.env-quick-btn:hover{opacity:1;filter:none;border-color:#d8d3c8}
+.env-quick-btn.active{opacity:1;filter:none;border-color:#d4cec0}
 .env-quick-btn:active{transform:translateY(1px)}
 
 /* NAV */
-.caixa-owner-bar,.lightbox-header{
+.caixa-owner-bar{
   min-height:66px;display:flex;align-items:center;gap:12px;padding:10px 18px 9px 92px;
-  border-bottom:1px solid #ddd;background:rgba(245,244,240,.92);flex-shrink:0;
+  border-bottom:1px solid var(--tone-line);background:rgba(245,244,240,.92);flex-shrink:0;
 }
 .caixa-owner-line{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:nowrap}
 .caixa-owner-title,.caixa-owner-name{
   font-family:'Press Start 2P',monospace;font-size:13px;line-height:1.35;letter-spacing:.04em;text-transform:uppercase;
 }
 .caixa-owner-input{
-  min-width:200px;border:1px solid #d5d1c6;border-radius:10px;padding:8px 10px;background:#fff;color:#1a1a1a;
+  min-width:200px;border:1px solid #d5d1c6;border-radius:8px;padding:8px 10px;background:#fff;color:var(--tone-ink);
   font-size:13px;font-weight:700;outline:none;
 }
 .caixa-owner-name{
-  display:inline-flex;align-items:center;cursor:pointer;color:#1a1a1a;background:transparent;border:1px solid transparent;
+  display:inline-flex;align-items:center;cursor:pointer;color:var(--tone-ink);background:transparent;border:1px solid transparent;
   border-radius:8px;padding:2px 4px;transition:background .15s,border-color .15s;white-space:nowrap;
 }
 .caixa-owner-name:hover{background:rgba(0,0,0,.04);border-color:#d5d1c6}
-.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px;}
-.top-backup-btn{
-  width:42px;height:42px;border-radius:11px;border:0;cursor:pointer;
+.top-actions{display:flex;align-items:center;gap:8px}
+.top-backup-btn{height:42px;border-radius:8px;border:0;cursor:pointer;
   display:flex;align-items:center;justify-content:center;flex:0 0 auto;
-  font-family:'Press Start 2P',monospace;font-size:9px;line-height:1;text-transform:uppercase;color:#555;
-  background:#deddd8;border-top:3px solid rgba(255,255,255,.45);border-left:3px solid rgba(255,255,255,.25);border-right:3px solid rgba(0,0,0,.18);border-bottom:4px solid rgba(0,0,0,.25);
-  opacity:.7;transition:transform .12s,filter .12s,opacity .12s;
-}
+  font-family:'Press Start 2P',monospace;font-size:9px;line-height:1;text-transform:uppercase;
+  background:var(--tone-line);border-top:3px solid rgba(255,255,255,.45);border-left:3px solid rgba(255,255,255,.25);border-right:3px solid rgba(0,0,0,.18);border-bottom:4px solid rgba(0,0,0,.25);transition:transform .12s,filter .12s,opacity .12s}
 .top-backup-btn:hover{filter:brightness(1.04);opacity:1}
 .top-backup-btn:active{transform:translateY(2px)}
 .top-backup-btn.recommended{background:#FAC775;color:#412402;opacity:1}
-.nav{display:flex;gap:0;border-bottom:1px solid #ddd;background:#f5f4f0;flex-shrink:0;}
-.nav-btn{background:none;border:none;border-bottom:2px solid transparent;padding:.6rem 1.25rem .85rem;font-size:14px;font-weight:400;color:#666;cursor:pointer;margin-bottom:-1px;transition:color .15s,border-color .15s;text-transform:uppercase;letter-spacing:.04em;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
-.nav-btn:hover{color:#1a1a1a;}
-.nav-btn.active{color:#1a1a1a;border-bottom-color:#1a1a1a;font-weight:500;}
+.nav{display:flex;gap:0;border-bottom:1px solid var(--tone-line);background:var(--tone-paper);flex-shrink:0;}
+.nav-btn{background:none;border:none;border-bottom:2px solid transparent;padding:.6rem 1.25rem .85rem;font-size:14px;font-weight:400;color:var(--tone-muted);cursor:pointer;margin-bottom:-1px;transition:color .15s,border-color .15s;text-transform:uppercase;letter-spacing:.04em;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.nav-btn:hover{color:var(--tone-ink);}
+.nav-btn.active{color:var(--tone-ink);border-bottom-color:var(--tone-ink);font-weight:500;}
 .nav-btn[data-screen="personalizar"]{display:none;}
 
 /* APP SHELL */
 .app{display:flex;flex-direction:column;height:100vh;}
-.app.env-escritorio .nav,.app.env-luz .nav{display:none;}
-.app.env-escritorio .caixa-owner-bar,.app.env-luz .caixa-owner-bar{display:none;}
+.app.env-escritorio .nav{display:none;}
+.app.env-escritorio .caixa-owner-bar{display:none;}
 .screens{flex:1;overflow:hidden;position:relative;}
 .screen{display:none;position:absolute;inset:0;}
 .screen.active{display:flex;}
@@ -133,7 +78,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 .col-products{
   flex:1;overflow-y:auto;padding:1.25rem;
-  border-right:3px solid #ddd;
+  border-right:3px solid var(--tone-line);
   position:relative;
 }
 .btn-grid{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px 14px;}
@@ -154,20 +99,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   align-items:center;
   gap:10px;
   margin-bottom:-2px;
-  font-family:'Press Start 2P',monospace;
-  font-size:7px;
   line-height:1.2;
-  text-transform:uppercase;
-  letter-spacing:.08em;
-  color:#85847f;
   white-space:nowrap;
-  overflow:hidden;
-}
-.product-group-label::after{content:'';height:1px;background:#d8d7d2;flex:1;min-width:16px;}
+  overflow:hidden}
+.product-group-label::after{content:'';height:1px;background:var(--tone-line);flex:1;min-width:16px;}
 
 .pix-btn{position:relative;border:none;cursor:pointer;padding:0;background:none;font-family:'Press Start 2P',monospace;text-align:left;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .08s;width:100%;}
 .pix-btn:active{transform:translateY(4px);}
-.pix-inner{display:flex;align-items:stretch;justify-content:space-between;padding:12px 14px;border-radius:11px;border-top:4px solid rgba(255,255,255,.5);border-left:3px solid rgba(255,255,255,.3);border-right:3px solid rgba(0,0,0,.2);border-bottom:5px solid rgba(0,0,0,.3);height:82px;transition:filter .12s,transform .08s,box-shadow .12s;}
+.pix-inner{display:flex;align-items:stretch;justify-content:space-between;padding:12px 14px;border-radius:8px;border-top:4px solid rgba(255,255,255,.5);border-left:3px solid rgba(255,255,255,.3);border-right:3px solid rgba(0,0,0,.2);border-bottom:5px solid rgba(0,0,0,.3);height:82px;transition:filter .12s,transform .08s,box-shadow .12s;}
 @media (hover:hover){
   .pix-btn:not(.esgotado):hover .pix-inner{filter:brightness(1.06);box-shadow:0 5px 10px rgba(0,0,0,.08);}
   .pix-btn.esgotado:hover .pix-inner{filter:brightness(1.02);}
@@ -190,7 +129,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   max-width:100%;
   padding-right:38px;
 }
-.pix-cat-line{margin-top:7px;padding-top:6px;border-top:1px solid rgba(0,0,0,.14);font-size:6px;line-height:1.2;text-transform:uppercase;letter-spacing:.08em;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pix-cat-line{margin-top:7px;padding-top:6px;border-top:1px solid rgba(0,0,0,.14);line-height:1.2;text-transform:uppercase;letter-spacing:.08em;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pix-name.nome-medio{font-size:16px;}
 .pix-name.nome-longo{font-size:14px;line-height:1.08;}
 .pix-btn:hover .pix-price{transform:none!important;}
@@ -211,8 +150,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   font-size:12px;
   line-height:1.35;
 }
-.order-line-name{font-size:12px;}
-.order-line-price{font-size:12px;}
+
 .exhausted-section{
   width:100%;
   margin-top:34px;
@@ -225,16 +163,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   gap:10px;
   margin:0 0 10px;
   font-family:'Press Start 2P',monospace;
-  font-size:8px;
-  color:#85847f;
+  color:var(--tone-soft);
   text-transform:uppercase;
-  letter-spacing:.08em;
-}
+  letter-spacing:.08em}
 .exhausted-section-title::after{
   content:'';
   flex:1;
   height:1px;
-  background:#d8d7d2;
+  background:var(--tone-line);
 }
 .exhausted-groups{
   display:flex;
@@ -253,7 +189,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   font-size:9px;
   min-width:26px;
   height:26px;
-  border-radius:6px;
+  border-radius:4px;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -263,17 +199,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 }
 .pix-badge.visible{opacity:1;}
 .pix-btn.esgotado{opacity:1;filter:none;}
-.pix-btn.esgotado .pix-inner{background:#d8d6cf!important;border-style:dashed;border-top-color:rgba(255,255,255,.35);border-left-color:rgba(255,255,255,.25);border-right-color:rgba(0,0,0,.18);border-bottom-color:rgba(0,0,0,.25);}
-.pix-btn.esgotado .pix-name,.pix-btn.esgotado .pix-cat-line{color:#555!important;border-top-color:rgba(0,0,0,.10)!important;}
+.pix-btn.esgotado .pix-inner{background:var(--tone-line)!important;border-style:dashed;border-top-color:rgba(255,255,255,.35);border-left-color:rgba(255,255,255,.25);border-right-color:rgba(0,0,0,.18);border-bottom-color:rgba(0,0,0,.25);}
+.pix-btn.esgotado .pix-name,.pix-btn.esgotado .pix-cat-line{color:var(--tone-text)!important;border-top-color:rgba(0,0,0,.10)!important;}
 .pix-btn.esgotado:active{transform:none;}
 .pix-btn.esgotado:active .pix-inner{transform:none;border-top:4px dashed rgba(255,255,255,.35);border-left:3px dashed rgba(255,255,255,.25);border-right:3px dashed rgba(0,0,0,.18);border-bottom:5px dashed rgba(0,0,0,.25);}
-.esgotado-badge{display:block;width:max-content;font-family:'Press Start 2P',monospace;font-size:7px;text-transform:uppercase;padding:4px 6px;border-radius:4px;background:#1a1a1a;color:#eeede9;margin-top:6px;}
+.esgotado-badge{display:block;width:max-content;font-family:'Press Start 2P',monospace;text-transform:uppercase;padding:4px 6px;border-radius:4px;background:var(--tone-ink);color:var(--tone-surface);margin-top:6px}
 
 /* COLUNA DIREITA */
 .col-sidebar{
   width:280px;min-width:280px;
   display:flex;flex-direction:column;
-  background:#eeede9;
+  background:var(--tone-surface);
   padding:.8rem;
   gap:8px;
 }
@@ -282,11 +218,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .order-box{
   flex:0 0 clamp(228px,50vh,324px);
   display:flex;flex-direction:column;
-  border-radius:12px;
-  background:#1a1a1a;
+  border-radius:8px;
+  background:var(--tone-ink);
   /* pixel art feel: borda assimétrica */
-  border-top:4px solid #444;
-  border-left:4px solid #444;
+  border-top:4px solid var(--tone-text);
+  border-left:4px solid var(--tone-text);
   border-right:4px solid #000;
   border-bottom:5px solid #000;
   box-shadow:inset 2px 2px 0 rgba(255,255,255,.04);
@@ -343,11 +279,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   line-height:1.6;
   text-transform:uppercase;
 }
-.order-header{
-  font-size:7px;color:#555;text-transform:uppercase;letter-spacing:.1em;
+.order-header{text-transform:uppercase;letter-spacing:.1em;
   padding:.65rem 1rem .55rem;
-  border-bottom:2px solid #2a2a2a;
-}
+  border-bottom:2px solid var(--tone-ink)}
 .order-lines{
   flex:1;padding:.6rem .85rem;
   display:flex;flex-direction:column;gap:0;
@@ -357,58 +291,52 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   display:flex;align-items:baseline;justify-content:space-between;gap:8px;
   padding:.32rem .4rem;
   margin:0 -.4rem;
-  border-bottom:1px dashed #2a2a2a;
-  border-radius:6px;
+  border-bottom:1px dashed var(--tone-ink);
+  border-radius:4px;
   cursor:pointer;
   transition:background .12s,outline-color .12s;
 }
-.order-line:hover{background:#232323;}
-.order-line.selected{background:#2d2d2d;outline:1px solid #555;}
+.order-line:hover{background:var(--tone-ink);}
+.order-line.selected{background:var(--tone-ink);outline:1px solid var(--tone-text);}
 .order-line.brinde .order-line-name,.order-line.brinde .order-line-qty{color:#EF9F27;}
-.order-line-sub{font-size:7px;color:#777;white-space:nowrap;flex-shrink:0;margin-left:4px;}
+.order-line-sub{white-space:nowrap;flex-shrink:0;margin-left:4px}
 .order-line.brinde .order-line-sub{color:#EF9F27;}
 .order-line:last-child{border-bottom:none;}
-.order-line-name{font-size:7px;color:#bbb;text-transform:uppercase;letter-spacing:.03em;flex:1;line-height:1.5;}
-.order-line-qty{font-size:8px;color:#fff;white-space:nowrap;flex-shrink:0;}
-.order-empty{font-size:7px;color:#333;text-transform:uppercase;letter-spacing:.06em;padding:.5rem 0;line-height:2;}
+.order-line-name{text-transform:uppercase;letter-spacing:.03em;flex:1;line-height:1.5}
+.order-line-qty{color:#fff;white-space:nowrap;flex-shrink:0}
+.order-empty{text-transform:uppercase;letter-spacing:.06em;padding:.5rem 0;line-height:2}
 .order-total-row{
-  border-top:2px solid #2a2a2a;
+  border-top:2px solid var(--tone-ink);
   padding:.65rem 1rem;
   display:flex;justify-content:space-between;align-items:center;
 }
-.order-total-label{font-size:7px;color:#555;text-transform:uppercase;letter-spacing:.08em;}
-.order-total-value{font-size:18px;color:#fff;cursor:pointer;border-radius:6px;padding:4px 6px;margin:-4px -6px;transition:background .12s;line-height:1.15;}
-.order-total-value:hover{background:#2a2a2a;}
+.order-total-label{text-transform:uppercase;letter-spacing:.08em}
+.order-total-value{font-size:18px;color:#fff;cursor:pointer;border-radius:4px;padding:4px 6px;margin:-4px -6px;transition:background .12s;line-height:1.15;}
+.order-total-value:hover{background:var(--tone-ink);}
 .order-total-value.adjusted{color:#FAC775;}
-.brinde-indicator{font-size:7px;color:#EF9F27;text-transform:uppercase;letter-spacing:.06em;padding:.3rem 1rem;border-top:1px solid #2a2a2a;text-align:center;}
+.brinde-indicator{color:#EF9F27;text-transform:uppercase;letter-spacing:.06em;padding:.3rem 1rem;border-top:1px solid var(--tone-ink);text-align:center}
 .procura-pending .order-header{color:#EF9F27;}
-.procura-name{font-size:9px;color:#fff;text-transform:uppercase;letter-spacing:.04em;line-height:1.6;padding:.5rem 0;}
-.backup-card{border-radius:10px;background:#deddd8;padding:.6rem .7rem;font-family:'Press Start 2P',monospace;border-top:3px solid rgba(255,255,255,.45);border-left:3px solid rgba(255,255,255,.25);border-right:3px solid rgba(0,0,0,.18);border-bottom:4px solid rgba(0,0,0,.25);}
-.backup-card.ok{opacity:.7;}
-.backup-title{font-size:7px;line-height:1.6;text-transform:uppercase;letter-spacing:.06em;color:#555;}
-.backup-card.recommended{background:#FAC775;}
-.backup-card.recommended .backup-title{color:#412402;}
-.backup-mini-btn{margin-top:.45rem;border:0;border-radius:7px;background:#1a1a1a;color:#fff;font-size:7px;font-family:'Press Start 2P',monospace;text-transform:uppercase;letter-spacing:.04em;padding:.45rem .55rem;cursor:pointer;width:100%;}
+.procura-name{color:#fff;text-transform:uppercase;letter-spacing:.04em;line-height:1.6;padding:.5rem 0}
+
 .feira-card{
-  border-radius:10px;background:#f6f3ea;padding:.6rem .7rem;font-family:'Press Start 2P',monospace;
+  border-radius:8px;background:var(--tone-paper);padding:.6rem .7rem;font-family:'Press Start 2P',monospace;
   border-top:3px solid rgba(255,255,255,.52);border-left:3px solid rgba(255,255,255,.3);border-right:3px solid rgba(0,0,0,.14);border-bottom:4px solid rgba(0,0,0,.2);
 }
-.feira-title{font-size:7px;line-height:1.6;text-transform:uppercase;letter-spacing:.06em;color:#6b685f;}
+.feira-title{line-height:1.6}
 .feira-input{
-  margin-top:.45rem;width:100%;border:1px solid #d7d1c4;border-radius:8px;background:#fff;color:#1a1a1a;
+  margin-top:.45rem;width:100%;border:1px solid #d7d1c4;border-radius:8px;background:#fff;color:var(--tone-ink);
   padding:.62rem .72rem;font-size:12px;font-weight:700;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;outline:none;
 }
 .feira-input::placeholder{color:#9a958b;font-weight:500;}
-.feira-input:focus{border-color:#8c887f;box-shadow:0 0 0 2px rgba(127,119,221,.12);}
+.feira-input:focus{border-color:var(--tone-soft);box-shadow:0 0 0 2px rgba(127,119,221,.12);}
 .feira-card.needs-confirm{background:#fff4d8;border-top-color:#ffe8a3;border-left-color:#f7d982;border-right-color:#9c7430;border-bottom-color:#7c5c25;}
 .feira-reminder{display:none;margin-top:.55rem;border-top:1px solid rgba(0,0,0,.1);padding-top:.55rem;}
 .feira-card.needs-confirm .feira-reminder{display:block;}
-.feira-reminder-text{font-size:7px;line-height:1.7;text-transform:uppercase;letter-spacing:.04em;color:#6b4b10;}
+.feira-reminder-text{color:#6b4b10}
 .feira-reminder-actions{display:flex;gap:6px;margin-top:.5rem;}
 .feira-reminder-btn{
-  flex:1;border:0;border-radius:7px;padding:.45rem .45rem;background:#1a1a1a;color:#fff;
-  font-family:'Press Start 2P',monospace;font-size:6px;line-height:1.4;text-transform:uppercase;cursor:pointer;
-}
+  flex:1;border:0;border-radius:4px;padding:.45rem .45rem;background:var(--tone-ink);color:#fff;
+  font-family:'Press Start 2P',monospace;line-height:1.4;text-transform:uppercase;cursor:pointer}
 .feira-reminder-btn.secondary{background:#efe8d4;color:#5a4420;border:1px solid #d9c28b;}
 
 /* BOTÕES DE AÇÃO */
@@ -416,7 +344,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .action-btn:active{transform:translateY(5px);}
 .action-inner{
   display:flex;align-items:center;justify-content:center;
-  border-radius:12px;
+  border-radius:8px;
   border-top:5px solid rgba(255,255,255,.5);
   border-left:5px solid rgba(255,255,255,.3);
   border-right:6px solid rgba(0,0,0,.3);
@@ -424,13 +352,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   min-height:52px;padding:0 14px;
 }
 .action-btn:active .action-inner{border-top:3px solid rgba(255,255,255,.22);border-left:3px solid rgba(255,255,255,.15);border-right:3px solid rgba(0,0,0,.15);border-bottom:3px solid rgba(0,0,0,.18);transform:translateY(4px);}
-.action-label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;}
-.action-btn.confirm .action-inner{background:#639922;}
+.action-label{text-transform:uppercase;letter-spacing:.06em}
+.action-btn.confirm .action-inner{background:#4a7518;}
 .action-btn.confirm .action-label{color:#EAF3DE;}
 .action-btn.gift .action-inner{background:#EF9F27;}
 .action-btn.gift .action-label{color:#412402;}
 .action-btn.gift.on .action-inner{background:#FAC775;}
-.action-btn.clear .action-inner{background:#E24B4A;}
+.action-btn.clear .action-inner{background:#B83A38;}
 .action-btn.clear .action-label{color:#FCEBEB;}
 
 @media (max-height:900px){
@@ -440,32 +368,31 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   .order-lines{padding:.5rem .75rem;}
   .order-line{padding:.28rem .35rem;}
   .order-total-row{padding:.5rem .85rem;}
-  .backup-card{padding:.55rem .65rem;}
-  .backup-mini-btn{margin-top:.4rem;padding:.4rem .5rem;}
+  
+  
   .feira-card{padding:.55rem .65rem;}
   .feira-input{padding:.55rem .65rem;font-size:11px;}
   .action-inner{min-height:48px;padding:0 12px;}
-  .action-label{font-size:9px;}
+  
 }
 @media (max-height:760px){
   .col-sidebar{padding:.6rem;gap:6px;}
   .order-box{flex-basis:clamp(180px,40vh,240px);}
   .action-inner{min-height:44px;}
-  .backup-card{padding:.45rem .55rem;}
+  
   .feira-card{padding:.45rem .55rem;}
 }
-
 
 @media (max-width:700px){
   html,body{height:100%;overflow:hidden;}
   .app{height:100dvh;}
-  .caixa-owner-bar,.lightbox-header{min-height:66px;padding:9px 12px 8px 76px;}
+  .caixa-owner-bar{min-height:66px;padding:9px 12px 8px 76px;}
   .caixa-owner-line{flex-wrap:wrap;gap:5px 8px;}
   .caixa-owner-title,.caixa-owner-name{font-size:10px;line-height:1.45;}
   .caixa-owner-input{min-width:150px;max-width:calc(100vw - 96px);padding:7px 9px;font-size:12px;}
-  .top-actions{margin-left:auto}
-  .top-backup-btn{width:38px;height:38px;font-size:8px;border-radius:10px}
-  .lightbox-body{padding:1rem;}
+  
+  .top-backup-btn{height:38px;font-size:8px;border-radius:8px}
+  
   .nav{height:56px;overflow-x:auto;}
   .nav-btn{flex:1;min-width:0;padding:.75rem .45rem .85rem;font-size:13px;white-space:nowrap;}
 
@@ -496,7 +423,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   }
 
   .pix-name{font-size:10px;line-height:1.18;}
-  .pix-cat-line{font-size:6px;margin-top:6px;padding-top:5px;}
+  .pix-cat-line{margin-top:6px;padding-top:5px}
   .pix-badge{font-size:8px;min-width:24px;height:24px;}
 
   .col-sidebar{
@@ -509,27 +436,20 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     max-height:44dvh;
     padding:.65rem .75rem calc(.75rem + env(safe-area-inset-bottom));
     gap:6px;
-    background:#eeede9;
-    border-top:1px solid #d8d7d2;
+    background:var(--tone-surface);
+    border-top:1px solid var(--tone-line);
     box-shadow:0 -8px 24px rgba(0,0,0,.12);
     z-index:10;
   }
 
-  .backup-card{
-    padding:.38rem .55rem;
-    border-radius:8px;
-    border-top-width:2px;
-    border-left-width:2px;
-    border-right-width:2px;
-    border-bottom-width:3px;
-  }
+  
 
-  .backup-title{font-size:6px;line-height:1.4;}
-  .backup-mini-btn{margin-top:.35rem;padding:.38rem .5rem;font-size:6px;}
+  
+  
 
   .order-box{
     flex:0 0 132px;
-    border-radius:10px;
+    border-radius:8px;
     border-top-width:3px;
     border-left-width:3px;
     border-right-width:3px;
@@ -537,9 +457,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   }
 
   .order-header{
-    padding:.42rem .7rem .36rem;
-    font-size:6px;
-  }
+    padding:.42rem .7rem .36rem}
 
   .order-lines{
     padding:.38rem .65rem;
@@ -551,23 +469,23 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     gap:6px;
   }
 
-  .order-line-name{font-size:6px;line-height:1.35;}
-  .order-line-qty{font-size:7px;}
-  .order-line-sub{font-size:6px;}
-  .order-empty{font-size:6px;line-height:1.7;padding:.25rem 0;}
+  .order-line-name{line-height:1.35}
+  
+  
+  .order-empty{line-height:1.7;padding:.25rem 0}
 
-  .procura-name{font-size:7px;padding:.25rem 0;}
+  .procura-name{padding:.25rem 0}
 
   .order-total-row{
     padding:.42rem .7rem;
   }
 
-  .order-total-label{font-size:6px;}
+  
   .order-total-value{font-size:17px;}
 
   .action-inner{
     min-height:42px;
-    border-radius:10px;
+    border-radius:8px;
     border-top-width:4px;
     border-left-width:4px;
     border-right-width:5px;
@@ -575,7 +493,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     padding:0 10px;
   }
 
-  .action-label{font-size:8px;}
+  
 
   .action-btn:active .action-inner{
     border-top-width:2px;
@@ -591,84 +509,68 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   .col-sidebar{max-height:48dvh;}
   .order-box{flex-basis:120px;}
   .action-inner{min-height:38px;}
-  .action-label{font-size:7px;}
+  
 }
 
 /* ── TELA RESUMO ── */
-#screen-resumo{flex-direction:column;overflow-y:auto;padding:1.5rem;background:#f5f4f0;}
+#screen-resumo{flex-direction:column;overflow-y:auto;padding:1.5rem;background:var(--tone-paper);}
 .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:2rem;flex-shrink:0;}
-.report-filter{display:flex;align-items:flex-end;gap:10px;margin-bottom:1rem;flex-wrap:wrap;}
-.report-filter .field{max-width:220px;min-width:170px;}
-.report-filter-btn{border:1px solid #d6d6d2;background:#fff;border-radius:8px;padding:.62rem .9rem;font-size:12px;font-weight:500;color:#555;cursor:pointer;text-transform:uppercase;letter-spacing:.04em;}
-.report-filter-btn.active-order{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
-.report-filter-btn:hover{border-color:#aaa;color:#1a1a1a;}
-.selected-day-label{font-size:12px;color:#888;text-transform:uppercase;letter-spacing:.05em;padding:.65rem 0;}
-.days-with-data{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-.35rem 0 1.25rem;}
-.days-with-data-label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-right:2px;}
-.day-chip{border:1px solid #d6d6d2;background:#fff;border-radius:999px;padding:.5rem .75rem;font-size:12px;font-weight:600;color:#555;cursor:pointer;letter-spacing:.02em;}
-.day-chip:hover{border-color:#aaa;color:#1a1a1a;}
-.day-chip.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
-.day-chip.today{border-color:#639922;color:#27500A;background:#EAF3DE;}
-.day-chip.today.active{background:#639922;color:#fff;border-color:#639922;}
 
 .history-list{display:flex;flex-direction:column;margin-bottom:2rem;flex:0 0 auto;}
-.history-grid{display:flex;flex-direction:column;border:1px solid #e5e5e5;border-radius:10px;background:#fff;overflow:auto;margin-bottom:2rem;}
-.history-grid-head,.history-grid-row{display:grid;grid-template-columns:78px 76px minmax(120px,.6fr) minmax(220px,1fr) 64px 112px 54px;align-items:center;gap:0;border-bottom:1px solid #f2f2f0;}
+.history-grid{display:flex;flex-direction:column;border:1px solid var(--tone-surface);border-radius:8px;background:#fff;overflow:auto;margin-bottom:2rem;}
+.history-grid-head,.history-grid-row{display:grid;grid-template-columns:78px 76px minmax(120px,.6fr) minmax(220px,1fr) 64px 112px 54px;align-items:center;gap:0;border-bottom:1px solid var(--tone-paper);}
 .history-grid-head,.history-grid-row{min-width:724px;}
-.history-grid-head{background:#fafaf8;color:#888;font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:500;}
+.history-grid-head{background:var(--tone-card);color:var(--tone-soft);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:500;}
 .history-grid-head>div,.history-grid-row>div{padding:.7rem .85rem;}
-.history-grid-row{font-size:13px;color:#1a1a1a;min-height:44px;}
-.history-grid-row.compra-start{border-top:1px solid #e9e8e3;}
-.history-grid-row.total-row{background:#fafaf8;font-weight:700;}
+.history-grid-row{font-size:13px;color:var(--tone-ink);min-height:44px;}
+.history-grid-row.compra-start{border-top:1px solid var(--tone-surface);}
+.history-grid-row.total-row{background:var(--tone-card);font-weight:700;}
 .history-grid-prod{text-transform:uppercase;font-weight:500;line-height:1.25;}
-.history-grid-feira{color:#777;font-weight:600;line-height:1.25;}
+.history-grid-feira{color:var(--tone-muted);font-weight:600;line-height:1.25;}
 .history-grid-sub{white-space:nowrap;}
-.history-grid-empty{padding:1rem;color:#aaa;font-size:13px;border:1px solid #e5e5e5;border-radius:10px;background:#fff;}
+.history-grid-empty{padding:1rem;font-size:13px;border:1px solid var(--tone-surface);border-radius:8px;background:#fff}
 .history-grid .btn-remove-row{width:28px;height:28px;}
-.metric{background:#eeede9;border-radius:10px;padding:1.25rem;}
-.metric-label{font-size:12px;color:#666;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em;}
-.metric-value{font-size:24px;font-weight:500;color:#1a1a1a;}
+.metric{background:var(--tone-surface);border-radius:8px;padding:1.25rem;}
+.metric-label{font-size:12px;color:var(--tone-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em;}
+.metric-value{font-size:24px;font-weight:500;color:var(--tone-ink);}
 .metric-value.private{cursor:pointer;display:flex;align-items:center;gap:10px;}
-.metric-toggle{font-size:11px;color:#888;border:1px solid #ddd;border-radius:7px;padding:4px 8px;background:#fff;cursor:pointer;text-transform:uppercase;letter-spacing:.04em;}
-.summary-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:-.5rem 0 1.25rem;}
-.report-btn{border:0;border-radius:10px;background:#1a1a1a;color:#fff;font-size:11px;font-weight:500;padding:.75rem 1rem;cursor:pointer;text-transform:uppercase;letter-spacing:.05em;}
-.report-btn.sheets{background:#639922;color:#EAF3DE;}
+.metric-toggle{font-size:11px;color:var(--tone-soft);border:1px solid var(--tone-line);border-radius:4px;padding:4px 8px;background:#fff;cursor:pointer;text-transform:uppercase;letter-spacing:.04em;}
+
 .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:20;padding:1rem;}
 .modal-backdrop.open{display:flex;}
-.modal-box{width:min(360px,100%);background:#f5f4f0;border-radius:14px;padding:1.25rem;border-top:4px solid rgba(255,255,255,.6);border-left:4px solid rgba(255,255,255,.35);border-right:5px solid rgba(0,0,0,.25);border-bottom:6px solid rgba(0,0,0,.32);}
+.modal-box{width:min(360px,100%);background:var(--tone-paper);border-radius:8px;padding:1.25rem;border-top:4px solid rgba(255,255,255,.6);border-left:4px solid rgba(255,255,255,.35);border-right:5px solid rgba(0,0,0,.25);border-bottom:6px solid rgba(0,0,0,.32);}
 .modal-title{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem;}
-.modal-text{font-size:13px;color:#666;line-height:1.5;margin-bottom:1rem;}
+.modal-text{font-size:13px;color:var(--tone-muted);line-height:1.5;margin-bottom:1rem;}
 .modal-actions{display:flex;flex-direction:column;gap:8px;}
-.modal-actions button{border:0;border-radius:9px;padding:.85rem 1rem;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;background:#eeede9;color:#1a1a1a;}
-.modal-actions button.primary{background:#639922;color:#EAF3DE;}
-.modal-actions button.cancel{background:#ddd;color:#555;}
-.section-label{font-size:11px;font-weight:500;color:#888;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;}
+.modal-actions button{border:0;border-radius:8px;padding:.85rem 1rem;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;background:var(--tone-surface);color:var(--tone-ink);}
+.modal-actions button.primary{background:#4a7518;color:#EAF3DE;}
+.modal-actions button.cancel{background:var(--tone-line);color:var(--tone-text);}
+.section-label{font-size:11px;font-weight:500;color:var(--tone-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;}
 
 /* TABELA HISTÓRICO */
-.history-table-wrap{overflow-x:auto;border:1px solid #e5e5e5;border-radius:10px;background:#fff;margin-bottom:2rem;}
+.history-table-wrap{overflow-x:auto;border:1px solid var(--tone-surface);border-radius:8px;background:#fff;margin-bottom:2rem;}
 .history-table{width:100%;border-collapse:collapse;font-size:13px;}
-.history-table th{text-align:left;font-size:11px;font-weight:500;color:#888;padding:.65rem 1rem;border-bottom:1px solid #eee;text-transform:uppercase;letter-spacing:.06em;background:#fafaf8;}
-.history-table td{padding:.65rem 1rem;border-bottom:1px solid #f2f2f0;color:#1a1a1a;vertical-align:middle;}
+.history-table th{text-align:left;font-size:11px;font-weight:500;color:var(--tone-soft);padding:.65rem 1rem;border-bottom:1px solid var(--tone-surface);text-transform:uppercase;letter-spacing:.06em;background:var(--tone-card);}
+.history-table td{padding:.65rem 1rem;border-bottom:1px solid var(--tone-paper);color:var(--tone-ink);vertical-align:middle;}
 .history-table tr:last-child td{border-bottom:none;}
-.day-sep td{background:#f5f4f0;font-size:11px;font-weight:500;color:#999;text-transform:uppercase;letter-spacing:.06em;padding:.45rem 1rem;border-bottom:1px solid #eee;}
-.venda-num{font-size:11px;color:#aaa;white-space:nowrap;}
+.day-sep td{background:var(--tone-paper);font-size:11px;font-weight:500;color:var(--tone-soft);text-transform:uppercase;letter-spacing:.06em;padding:.45rem 1rem;border-bottom:1px solid var(--tone-surface);}
+.venda-num{font-size:11px;color:var(--tone-line-strong);white-space:nowrap;}
 .gift-badge{font-size:10px;background:#EAF3DE;color:#27500A;border-radius:4px;padding:1px 6px;margin-left:6px;}
-.btn-remove-row{background:none;border:none;color:#ccc;cursor:pointer;padding:2px 6px;font-size:14px;transition:color .15s;}
+.btn-remove-row{background:none;border:none;color:var(--tone-line);cursor:pointer;padding:2px 6px;font-size:14px;transition:color .15s;}
 .btn-remove-row:hover{color:#e24b4a;}
 .procurados-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:.75rem;}
 .produtos-dia-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:.75rem 0 2rem;}
-.produto-dia-card{background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:1rem;}
-.produto-dia-name{font-size:12px;color:#1a1a1a;text-transform:uppercase;letter-spacing:.04em;line-height:1.35;margin-bottom:.55rem;}
-.produto-dia-count{font-size:24px;font-weight:600;color:#1a1a1a;}
-.produto-dia-label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-top:.15rem;}
-.purchase-total-row td{background:#fafaf8;font-weight:500;border-top:1px solid #eee;}
-.purchase-total-label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.06em;text-align:right;}
+.produto-dia-card{background:#fff;border:1px solid var(--tone-surface);border-radius:8px;padding:1rem;}
+.produto-dia-name{font-size:12px;color:var(--tone-ink);text-transform:uppercase;letter-spacing:.04em;line-height:1.35;margin-bottom:.55rem;}
+.produto-dia-count{font-size:24px;font-weight:600;color:var(--tone-ink);}
+.produto-dia-label{font-size:11px;color:var(--tone-soft);text-transform:uppercase;letter-spacing:.06em;margin-top:.15rem;}
+.purchase-total-row td{background:var(--tone-card);font-weight:500;border-top:1px solid var(--tone-surface);}
+.purchase-total-label{font-size:11px;color:var(--tone-soft);text-transform:uppercase;letter-spacing:.06em;text-align:right;}
 .purchase-total-value{white-space:nowrap;}
-.proc-row{display:flex;align-items:center;justify-content:space-between;padding:.6rem .85rem;background:#fff;border:1px solid #e5e5e5;border-radius:8px;font-size:13px;}
-.proc-name{color:#1a1a1a;}
-.proc-count{font-weight:500;color:#888;}
-.empty-state{font-size:13px;color:#aaa;padding:1rem 0;}
-
+.proc-row{display:flex;align-items:center;justify-content:space-between;padding:.6rem .85rem;background:#fff;border:1px solid var(--tone-surface);border-radius:8px;font-size:13px;}
+.proc-name{color:var(--tone-ink);}
+.proc-count{font-weight:500;color:var(--tone-soft);}
+.empty-state{font-size:13px;padding:1rem 0}
 
 /* ── PERSONALIZAÇÃO ── */
 .store-portrait-wrap{
@@ -679,7 +581,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   justify-content:center;
   padding:16px 30px 30px;
   cursor:pointer;
-  border-radius:14px;
+  border-radius:8px;
   transition:background .18s,transform .18s;
   -webkit-tap-highlight-color:transparent;
 }
@@ -707,15 +609,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .store-portrait-wrap.is-empty::after{
   content:'PERSONALIZAR';
   font-family:'Press Start 2P',monospace;
-  font-size:7px;
   line-height:1.6;
-  color:#9a9994;
+  color:var(--tone-soft);
   text-align:center;
-  border:2px dashed #d3d1cb;
-  border-radius:12px;
+  border:2px dashed var(--tone-line);
+  border-radius:8px;
   padding:24px 16px;
-  width:100%;
-}
+  width:100%}
 
 #screen-personalizar{
   flex-direction:column;
@@ -724,7 +624,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   background:
     radial-gradient(circle at 16% 14%, rgba(127,119,221,.13), transparent 30%),
     radial-gradient(circle at 90% 24%, rgba(29,158,117,.12), transparent 26%),
-    #f5f4f0;
+    var(--tone-paper);
 }
 .personalize-layout{
   width:min(980px,100%);
@@ -735,7 +635,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 }
 .personalize-card{
   background:#fff;
-  border:1px solid #dfded9;
+  border:1px solid var(--tone-line);
   border-radius:8px;
   padding:1.25rem;
   box-shadow:0 10px 30px rgba(30,28,25,.07);
@@ -745,12 +645,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   font-size:11px;
   line-height:1.45;
   margin:0 0 .85rem;
-  color:#242424;
+  color:var(--tone-ink);
 }
 .personalize-copy{
   font-size:13px;
   line-height:1.5;
-  color:#777;
+  color:var(--tone-muted);
   margin:0 0 1rem;
 }
 .upload-slot{
@@ -758,8 +658,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   width:100%;
   min-height:310px;
   margin:0 0 1rem;
-  background:linear-gradient(180deg,#fbfaf7,#eeede9);
-  border:2px dashed #cfcfc8;
+  background:linear-gradient(180deg,var(--tone-card),var(--tone-surface));
+  border:2px dashed var(--tone-line);
   border-radius:8px;
   display:flex;
   align-items:center;
@@ -768,7 +668,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   cursor:pointer;
   transition:border-color .16s,box-shadow .16s,transform .16s;
 }
-.upload-slot:hover{border-color:#8f8d86;box-shadow:0 10px 24px rgba(0,0,0,.08);transform:translateY(-1px);}
+.upload-slot:hover{border-color:var(--tone-soft);box-shadow:0 10px 24px rgba(0,0,0,.08);transform:translateY(-1px);}
 .upload-slot input{
   position:absolute;
   inset:0;
@@ -796,7 +696,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   font-size:9px;
   line-height:1.7;
   text-align:center;
-  color:#969590;
+  color:var(--tone-soft);
   padding:1rem;
 }
 .personalize-actions{display:flex;gap:10px;flex-wrap:wrap;}
@@ -804,7 +704,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   margin-top:12px;
   font-size:11px;
   line-height:1.45;
-  color:#999;
+  color:var(--tone-soft);
 }
 @media (max-width:760px){
   .personalize-layout{grid-template-columns:1fr;}
@@ -814,139 +714,203 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 }
 
 /* ── TELA CATÁLOGO ── */
-#screen-catalogo{flex-direction:column;overflow-y:auto;padding:1.5rem;background:#f5f4f0;}
+#screen-catalogo{flex-direction:column;overflow-y:auto;padding:1.5rem;background:var(--tone-paper);}
 .catalog-section,.cat-manager{margin-bottom:1.5rem;flex-shrink:0;}
 .catalog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:.75rem;}
 .catalog-head .section-label{margin-bottom:0;}
 .catalog-links{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
-.catalog-link{border:0;background:transparent;color:#639922;font-size:12px;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;padding:4px 0;font-weight:600;}
+.catalog-link{border:0;background:transparent;color:#4a7518;font-size:12px;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;font-weight:600}
 .catalog-link:hover{text-decoration:underline;}
 .catalog-link.danger{color:#e24b4a;}
 .catalog-link[disabled]{opacity:.35;cursor:not-allowed;text-decoration:none;}
-.paste-panel{display:none;background:#fff;border:1px solid #d9d9d6;border-radius:6px;padding:.85rem;margin-bottom:1rem;}
+.paste-panel{display:none;background:#fff;border:1px solid var(--tone-line);border-radius:4px;padding:.85rem;margin-bottom:1rem;}
 .paste-panel.open{display:block;}
 .paste-grid{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:.75rem;}
-.paste-grid th{height:30px;text-align:left;font-size:10px;color:#666;text-transform:uppercase;letter-spacing:.04em;background:#efeee9;border:1px solid #d9d9d6;padding:.45rem .55rem;}
-.paste-grid td{border:1px solid #e1e1dd;background:#fff;vertical-align:top;padding:0;}
-.paste-area{width:100%;min-height:118px;border:0;resize:vertical;outline:none;padding:.7rem .75rem;font-size:13px;line-height:1.5;color:#1a1a1a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fff;}
+.paste-grid th{height:30px;text-align:left;font-size:10px;color:var(--tone-muted);text-transform:uppercase;letter-spacing:.04em;background:var(--tone-surface);border:1px solid var(--tone-line);padding:.45rem .55rem;}
+.paste-grid td{border:1px solid var(--tone-line);background:#fff;vertical-align:top;padding:0;}
+.paste-area{width:100%;min-height:118px;border:0;resize:vertical;outline:none;padding:.7rem .75rem;font-size:13px;line-height:1.5;color:var(--tone-ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fff;}
 .paste-area:focus{box-shadow:inset 0 0 0 2px #639922;}
 .paste-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-.paste-count{font-size:12px;color:#777;}
+.paste-count{font-size:12px;color:var(--tone-muted);}
 .mass-actions{display:none;align-items:center;gap:10px;flex-wrap:wrap;margin:-.25rem 0 .75rem;}
 .mass-actions.open{display:flex;}
-.mass-count{font-size:12px;color:#777;}
-.cat-manager{padding:1rem;background:#fff;border:1px solid #d9d9d6;border-radius:4px;}
-.cat-manager-title{font-size:11px;font-weight:500;color:#777;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.75rem;}
+.mass-count{font-size:12px;color:var(--tone-muted);}
+.cat-manager{padding:1rem;background:#fff;border:1px solid var(--tone-line);border-radius:4px;}
+.cat-manager-title{font-size:11px;font-weight:500;color:var(--tone-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.75rem;}
 .cat-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:.75rem;background:transparent;}
-.cat-row{display:grid;grid-template-columns:30px 1fr auto;align-items:center;min-height:42px;background:#fff;border:1px solid #d9d9d6;border-radius:6px;overflow:hidden;}
-.cat-row>*{padding:.45rem .55rem;border-right:1px solid #e5e5e2;}
+.cat-row{display:grid;grid-template-columns:30px 1fr auto;align-items:center;min-height:42px;background:#fff;border:1px solid var(--tone-line);border-radius:4px;overflow:hidden;}
+.cat-row>*{padding:.45rem .55rem;border-right:1px solid var(--tone-surface);}
 .cat-row>*:last-child{border-right:none;text-align:center;padding:.28rem .35rem;}
 .cat-name{font-size:13px;font-weight:400;flex:1;}
 .new-cat-row{display:grid;grid-template-columns:1fr 240px auto;gap:8px;align-items:end;}
 .new-cat-row .field{min-width:100px;}
 @media (max-width:1100px){.cat-list{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media (max-width:720px){.cat-list{grid-template-columns:1fr;}}
-.catalog-table-wrap{overflow:auto;border:1px solid #cfcfcb;border-radius:4px;background:#fff;margin-bottom:.6rem;}
+.catalog-table-wrap{overflow:auto;border:1px solid var(--tone-line);border-radius:4px;background:#fff;margin-bottom:.6rem;}
 .sheet-table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed;background:#fff;}
-.sheet-table th{height:34px;text-align:left;font-size:10px;font-weight:600;color:#666;padding:.45rem .55rem;border-right:1px solid #d9d9d6;border-bottom:1px solid #cfcfcb;text-transform:uppercase;letter-spacing:.04em;background:#efeee9;}
-.sheet-table td{height:36px;padding:0;border-right:1px solid #e1e1dd;border-bottom:1px solid #e1e1dd;color:#1a1a1a;vertical-align:middle;background:#fff;}
+.sheet-table th{height:34px;text-align:left;font-size:10px;font-weight:600;color:var(--tone-muted);padding:.45rem .55rem;border-right:1px solid var(--tone-line);border-bottom:1px solid var(--tone-line);text-transform:uppercase;letter-spacing:.04em;background:var(--tone-surface);}
+.sheet-table td{height:36px;padding:0;border-right:1px solid var(--tone-line);border-bottom:1px solid var(--tone-line);color:var(--tone-ink);vertical-align:middle;background:#fff;}
 .sheet-table tr:last-child td{border-bottom:none;}
 .sheet-table th:last-child,.sheet-table td:last-child{border-right:none;}
-.sheet-row-num{width:46px;text-align:center;color:#999;background:#fafaf8!important;font-size:11px;}
+.sheet-row-num{width:46px;text-align:center;color:var(--tone-soft);background:var(--tone-card)!important;font-size:11px;}
 .sheet-check{width:44px;text-align:center;}.sheet-name{width:36%;}.sheet-price{width:110px}.sheet-cat{width:180px}.sheet-status{width:120px}.sheet-action{width:72px;text-align:center;}
 .mass-check{width:18px;height:18px;accent-color:#639922;cursor:pointer;}
 .color-swatch{width:18px;height:18px;border-radius:4px;display:inline-block;border:1.5px solid rgba(0,0,0,.12);vertical-align:middle;}
-.cat-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 6px;border-radius:20px;font-size:11px;font-weight:500;}
+.cat-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 6px;border-radius:8px;font-size:11px;font-weight:500;}
 .add-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:1.25rem;align-items:flex-end;}
 .field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:120px;}
-.field label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.05em;font-weight:500;}
-.field input,.field select,.table-input{padding:.55rem .85rem;border:1px solid #ddd;border-radius:8px;font-size:13px;background:#fff;color:#1a1a1a;outline:none;width:100%;}
-.sheet-input{width:100%;height:35px;border:0;border-radius:0;background:transparent;padding:0 .55rem;font-size:13px;color:#1a1a1a;outline:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+.field label{font-size:11px;color:var(--tone-soft);text-transform:uppercase;letter-spacing:.05em;font-weight:500;}
+.field input,.field select,.table-input{padding:.55rem .85rem;border:1px solid var(--tone-line);border-radius:8px;font-size:13px;background:#fff;color:var(--tone-ink);outline:none;width:100%;}
+.sheet-input{width:100%;height:35px;border:0;border-radius:0;background:transparent;padding:0 .55rem;font-size:13px;color:var(--tone-ink);outline:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
 .sheet-input:focus{box-shadow:inset 0 0 0 2px #639922;background:#fff;}
 .sheet-input.price{text-align:right;}
-.sheet-select{appearance:none;background:transparent;border:0;width:100%;height:35px;padding:0 .55rem;font-size:13px;color:#1a1a1a;outline:none;}
+.sheet-select{appearance:none;background:transparent;border:0;width:100%;height:35px;padding:0 .55rem;font-size:13px;color:var(--tone-ink);outline:none;}
 .sheet-select:focus{box-shadow:inset 0 0 0 2px #639922;background:#fff;}
 .table-input.price{max-width:110px;}
-.field input:focus,.field select:focus,.table-input:focus{border-color:#aaa;}
+.field input:focus,.field select:focus,.table-input:focus{border-color:var(--tone-line-strong);}
 .btn-pix-sm{position:relative;border:none;cursor:pointer;padding:0;background:none;font-family:'Press Start 2P',monospace;user-select:none;transition:transform .08s;align-self:center;}
 .btn-pix-sm:active{transform:translateY(1px);}
-.btn-pix-sm-inner{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border-radius:999px;border-top:2px solid rgba(255,255,255,.5);border-left:2px solid rgba(255,255,255,.3);border-right:2px solid rgba(0,0,0,.18);border-bottom:3px solid rgba(0,0,0,.28);font-size:7px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;min-width:34px;}
+.btn-pix-sm-inner{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border-radius:999px;border-top:2px solid rgba(255,255,255,.5);border-left:2px solid rgba(255,255,255,.3);border-right:2px solid rgba(0,0,0,.18);border-bottom:3px solid rgba(0,0,0,.28);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;min-width:34px}
 .btn-pix-sm:active .btn-pix-sm-inner{border-top:1px solid rgba(255,255,255,.25);border-bottom:1px solid rgba(0,0,0,.15);transform:translateY(1px);}
-.btn-green .btn-pix-sm-inner{background:#639922;color:#EAF3DE;}
-.icon-btn{background:none;border:none;cursor:pointer;color:#999;font-size:14px;padding:4px 8px;border-radius:999px;transition:color .15s,background .15s;}
-.icon-btn:hover{color:#e24b4a;background:#f7eeee;}
+.btn-green .btn-pix-sm-inner{background:#4a7518;color:#EAF3DE;}
+.icon-btn{background:none;border:none;cursor:pointer;color:var(--tone-soft);font-size:14px;padding:4px 8px;border-radius:999px;transition:color .15s,background .15s;}
+.icon-btn:hover{color:#e24b4a;background:var(--tone-paper);}
 .cat-actions{display:flex;align-items:center;justify-content:center;gap:3px;}
-.cat-edit-btn,.cat-delete-btn{border:1px solid #ddd;background:#fafaf8;border-radius:999px;padding:4px 7px;font-size:11px;line-height:1;cursor:pointer;color:#777;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
-.cat-edit-btn:hover{color:#1a1a1a;border-color:#aaa;}
+.cat-edit-btn,.cat-delete-btn{border:1px solid var(--tone-line);background:var(--tone-card);border-radius:999px;padding:4px 7px;font-size:11px;line-height:1;cursor:pointer;color:var(--tone-muted);-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.cat-edit-btn:hover{color:var(--tone-ink);border-color:var(--tone-line-strong);}
 .cat-delete-btn:hover{color:#e24b4a;border-color:#e24b4a;}
 .color-picker-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;}
 .cp{width:22px;height:22px;border-radius:999px;border:2px solid transparent;cursor:pointer;transition:transform .1s,border-color .1s;}
 .cp:hover{transform:scale(1.12);}
-.cp.selected{border-color:#1a1a1a;}
-.toggle-esg{display:inline-flex;align-items:center;justify-content:center;border:1px solid #ddd;border-radius:999px;padding:4px 9px;font-size:10px;cursor:pointer;color:#777;background:#fff;transition:all .15s;white-space:nowrap;}
-.toggle-esg.on{background:#f0f0ee;color:#1a1a1a;border-color:#aaa;font-weight:500;}
-.sheet-tip{font-size:12px;color:#888;margin:.35rem 0 1.25rem;line-height:1.5;}
-#screen-escritorio{flex-direction:column;overflow:hidden;background:#f5f4f0;}
-.escritorio-frame{width:100%;height:100%;border:0;background:#f5f4f0;display:block;flex:1;min-height:0;}
-#screen-caixa-luz{flex-direction:column;overflow:auto;background:#f5f4f0;}
-.lightbox-header{justify-content:space-between;}
-.lightbox-body{padding:1.5rem;display:flex;flex-direction:column;gap:16px;}
-.lightbox-card{padding:18px;border:1px solid #d8d7d2;border-radius:14px;background:#fffdfa;box-shadow:0 12px 24px rgba(48,47,43,.05);}
-.lightbox-card h2{font-family:'Press Start 2P',monospace;font-size:13px;line-height:1.5;text-transform:uppercase;margin-bottom:8px;}
-.lightbox-card p{font-size:13px;color:#666;line-height:1.5;margin-bottom:12px;}
-.banca-sync-label{font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.45}
-.banca-sync-copy{margin-top:8px;font-size:12px;line-height:1.35;color:#666}
-.banca-sync-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.banca-sync-actions button{border:1px solid #bbb7ad;background:#eeece5;border-radius:8px;padding:9px 10px;font-size:10px;font-weight:700;cursor:pointer}
-.banca-sync-actions button:first-child{background:#1a1a1a;color:#fffdfa;border-color:#1a1a1a}
+.cp.selected{border-color:var(--tone-ink);}
+.toggle-esg{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--tone-line);border-radius:999px;padding:4px 9px;font-size:10px;cursor:pointer;color:var(--tone-muted);background:#fff;transition:all .15s;white-space:nowrap;}
+.toggle-esg.on{background:var(--tone-paper);color:var(--tone-ink);border-color:var(--tone-line-strong);font-weight:500;}
+.sheet-tip{font-size:12px;color:var(--tone-soft);margin:.35rem 0 1.25rem;line-height:1.5;}
+#screen-escritorio{flex-direction:column;overflow:hidden;background:var(--tone-paper);}
+.escritorio-frame{width:100%;height:100%;border:0;background:var(--tone-paper);display:block;flex:1;min-height:0;}
 
+/* BOTAO SALVAR */
+.top-backup-btn{position:relative;width:auto;padding:0 10px;gap:6px;opacity:1;color:var(--tone-text)}
+.top-backup-btn .save-ico{font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:17px;line-height:1;filter:grayscale(.5);opacity:.75}
+.top-backup-btn .save-word{display:none;font-family:'Press Start 2P',monospace;font-size:9px}
+.top-backup-btn.recommended .save-ico{filter:none;opacity:1}
+.top-backup-btn.recommended .save-word{display:inline}
+.top-backup-btn .save-badge{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:8px;
+  background:var(--tone-ink);color:#fff;font:700 10px/18px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;display:none}
+
+/* PAINEL SALVAR */
+.save-box{width:min(420px,100%)}
+.save-section{background:var(--tone-card);border:1px solid var(--tone-line);border-radius:8px;padding:.85rem;margin-top:.75rem}
+.save-head{font-family:'Press Start 2P',monospace;font-size:9px;text-transform:uppercase;color:var(--tone-ink);margin-bottom:.45rem}
+.save-status{font-size:13px;color:var(--tone-text);line-height:1.45;margin-bottom:.7rem}
+.save-row{flex-direction:row}
+.save-row button{flex:1}
+.save-footer{display:flex;align-items:center;justify-content:center;gap:6px;margin:.9rem 0 .7rem;font-size:12px;color:var(--tone-soft)}
+.save-footer button{background:none;border:0;font-size:12px;color:var(--tone-muted);text-decoration:underline;cursor:pointer}
+
+/* REGRA DO PIXEL
+   Pixel = a "voz" da banca: titulo do topo, visor do pedido, botoes de acao, selos.
+   Tamanhos de pixel permitidos: 9px (minimo), 11px, 13px, 18px+.
+   Rotulos e textos de apoio usam a fonte normal. */
+.product-group-label,.feira-title{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tone-muted)}
+.feira-reminder-text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;line-height:1.4}
+.pix-cat-line{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10px;font-weight:600}
+.order-header,.order-total-label,.order-empty,.order-line-name,.order-line-sub,.order-line-qty,.order-line-price,.brinde-indicator,.procura-name{font-size:9px}
+.order-header,.order-total-label{color:#a3a097}
+.order-empty{color:#a3a097}
+.order-line-name{color:var(--tone-line)}
+.order-line-sub{color:#a3a097}
+.feira-reminder-btn,.btn-pix-sm-inner,.esgotado-badge,.exhausted-section-title,.store-portrait-wrap.is-empty::after{font-size:9px}
+.action-label{font-size:11px}
+
+/* ABA HOJE / CATALOGO NO ESCRITORIO / TOQUE LONGO */
+#screen-catalogo.in-office{display:flex;position:fixed;left:0;right:0;bottom:0;top:var(--office-top,110px);z-index:6}
+.pix-btn{-webkit-touch-callout:none}
+.caixa-dica{grid-column:1/-1;flex:0 0 100%;width:100%;margin:14px 2px 4px;font-size:12px;color:var(--tone-soft)}
+.aviso-caixa{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:30;
+  background:#1a1a1a;color:#fff;border-radius:8px;padding:12px 18px;text-align:center;transition:opacity .18s,transform .18s;
+  border-top:3px solid #444;border-left:3px solid #444;border-right:3px solid #000;border-bottom:4px solid #000}
+.aviso-caixa.show{opacity:1;transform:translate(-50%,0)}
+.aviso-caixa strong{display:block;font-family:'Press Start 2P',monospace;font-size:11px;line-height:1.5}
+.aviso-caixa span{display:block;margin-top:4px;font-size:12px;color:#bbb7ad}
+.aviso-caixa span:empty{display:none}
+
+/* ARRASTE PARA CONFIRMAR ESGOTADO */
+.slide-backdrop{z-index:25} /* usa .modal-backdrop.open */
+.slide-box{width:min(380px,100%);text-align:center} /* usa .modal-box */
+.slide-name{font-family:'Press Start 2P',monospace;font-size:13px;line-height:1.5;color:var(--tone-ink)}
+.slide-copy{margin:.5rem 0 1.1rem;font-size:14px;color:var(--tone-muted)}
+.slide-track{position:relative;height:60px;border-radius:8px;background:#1a1a1a;overflow:hidden;user-select:none;-webkit-user-select:none;
+  border-top:4px solid #444;border-left:4px solid #444;border-right:4px solid #000;border-bottom:4px solid #000}
+.slide-fill{position:absolute;left:0;top:0;bottom:0;width:0;transition:width .2s}
+.slide-track.is-esgotar .slide-fill{background:#a14539}
+.slide-track.is-voltar .slide-fill{background:#4f6c1d}
+.slide-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:52px;
+  font-family:'Press Start 2P',monospace;font-size:9px;color:#d6d3cc;letter-spacing:.04em;pointer-events:none;transition:opacity .2s}
+.slide-handle{position:absolute;left:4px;top:4px;width:44px;height:44px;border:0;border-radius:4px;cursor:grab;touch-action:none;
+  font-size:14px;color:#1a1a1a;background:#FAC775;transition:transform .2s;
+  border-top:3px solid rgba(255,255,255,.55);border-left:3px solid rgba(255,255,255,.35);border-right:3px solid rgba(0,0,0,.2);border-bottom:4px solid rgba(0,0,0,.3)}
+.slide-track.dragging .slide-handle,.slide-track.dragging .slide-fill{transition:none}
+.slide-cancel{margin-top:.9rem;width:100%;border:0;border-radius:8px;padding:.85rem;font-size:13px;font-weight:600;background:var(--tone-surface);color:var(--tone-text);cursor:pointer}
+
+/* ACESSIBILIDADE: contraste e alvos de toque (>=44px nos controles de uso frequente) */
+.empty-state,.history-grid-empty{color:var(--tone-muted)}
+
+.caixa-owner-input,.feira-input{min-height:44px}
+.top-backup-btn{min-height:44px;min-width:48px}
+.save-footer button{min-height:44px;padding:10px 8px}
+.catalog-link{min-height:44px;padding:10px 4px;display:inline-flex;align-items:center}
+.icon-btn{min-width:40px;min-height:40px}
+.cat-edit-btn,.cat-delete-btn{min-height:36px;min-width:36px}
+.toggle-esg{min-height:36px;padding-left:12px;padding-right:12px}
+.btn-pix-sm-inner{min-height:36px}
+
+/* ATALHO PARA O CATALOGO (na barra CAIXA | HOJE) */
+.nav{align-items:center}
+.nav-atalho{display:inline-flex;align-items:center;gap:6px;margin-left:12px;min-height:36px;padding:0 14px;
+  border:1px dashed var(--tone-line-strong);border-radius:4px;background:transparent;cursor:pointer;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;font-weight:600;color:var(--tone-muted)}
+.nav-atalho span{font-size:14px}
+.nav-atalho:hover,.nav-atalho:active{background:var(--tone-card);color:var(--tone-ink);border-style:solid}
+/* TOPO SIMPLIFICADO */
+.caixa-owner-bar{padding-left:18px;justify-content:flex-start}
+.env-quick-nav{margin-left:auto;gap:2px;padding:3px;background:var(--tone-surface);border:1px solid #dcd8cd;border-radius:8px}
+.env-quick-btn{width:auto;height:44px;padding:0 12px;gap:6px;border:0;border-radius:4px;opacity:1;filter:none;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;font-weight:600;color:var(--tone-muted);white-space:nowrap}
+.env-quick-btn:hover{transform:none;background:rgba(255,255,255,.5);border:0}
+.env-quick-btn .env-ico{font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:15px;filter:grayscale(.6);opacity:.6}
+.env-quick-btn.active{background:#fff;color:var(--tone-ink);border:0;box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.env-quick-btn.active .env-ico{filter:none;opacity:1}
+.top-actions{margin-left:8px}
+@media (max-width:720px){
+  .caixa-owner-bar{padding-left:12px}
+  .env-quick-btn{padding:0 9px}
+  .env-quick-btn .env-label{display:none}
+}
 </style>
 </head>
 <body>
-<button class="env-toggle" type="button" aria-label="Abrir menu de ambientes" aria-expanded="false" onclick="toggleEnvDrawer()">
-  <span class="env-toggle-lines" aria-hidden="true"><span></span><span></span><span></span></span>
-</button>
-<div class="env-backdrop" id="env-backdrop" onclick="closeEnvDrawer()"></div>
-<aside class="env-drawer" id="env-drawer" aria-label="Menu de ambientes">
-  <div class="env-drawer-title">Ambientes</div>
-  <div class="env-switch">
-    <button class="env-btn active" id="env-btn-caixa" type="button" onclick="goToEnvironment('caixa')">
-      Caixa
-      <small>caixa, resumo, catalogo e personalizacao</small>
-    </button>
-    <button class="env-btn" id="env-btn-escritorio" type="button" onclick="goToEnvironment('escritorio')">
-      Escritorio
-      <small>estoque e leitura geral da banca</small>
-    </button>
-    <button class="env-btn" id="env-btn-luz" type="button" onclick="goToEnvironment('luz')">
-      Caixa de luz
-      <small>integracoes e conexao com o Sheets</small>
-    </button>
-  </div>
-</aside>
 <div class="app">
   <header class="caixa-owner-bar" aria-label="Nome da banca">
     <div class="environment-heading">
-      <div class="environment-mark caixa-mark">B</div>
-      <nav class="env-quick-nav" aria-label="Trocar ambiente">
-        <button class="env-quick-btn active" data-env-shortcut="caixa" type="button" onclick="goToEnvironment('caixa')" title="Banca" aria-label="Ir para Banca">🎪</button>
-        <button class="env-quick-btn" data-env-shortcut="escritorio" type="button" onclick="goToEnvironment('escritorio')" title="Escritorio" aria-label="Ir para Escritorio">🗂️</button>
-        <button class="env-quick-btn" data-env-shortcut="luz" type="button" onclick="goToEnvironment('luz')" title="Caixa de luz" aria-label="Ir para Caixa de luz">💡</button>
-      </nav>
       <div class="caixa-owner-line">
         <span class="caixa-owner-title">Banca da loja</span>
-        <input class="caixa-owner-input" id="caixa-owner-input" placeholder="seu nome aqui" onkeydown="handleOwnerKeydown(event)" onblur="salvarOwnerCaixa()">
+        <input class="caixa-owner-input" id="caixa-owner-input" aria-label="Nome da banca" placeholder="seu nome aqui" onkeydown="handleOwnerKeydown(event)" onblur="salvarOwnerCaixa()">
         <button class="caixa-owner-name" id="caixa-owner-name" type="button" style="display:none" onclick="editarOwnerCaixa()"></button>
       </div>
     </div>
+    <nav class="env-quick-nav" aria-label="Trocar ambiente">
+        <button class="env-quick-btn active" data-env-shortcut="caixa" type="button" onclick="goToEnvironment('caixa')" title="Banca" aria-label="Ir para Banca"><span class="env-ico" aria-hidden="true">🎪</span><span class="env-label">Banca</span></button>
+        <button class="env-quick-btn" data-env-shortcut="escritorio" type="button" onclick="goToEnvironment('escritorio')" title="Escritório" aria-label="Ir para Escritório"><span class="env-ico" aria-hidden="true">🗂️</span><span class="env-label">Escritório</span></button>
+      </nav>
     <div class="top-actions">
-      <button class="top-backup-btn" data-top-backup type="button" onclick="abrirModalRelatorio()" title="Backup">OK</button>
+      <button class="top-backup-btn" data-top-backup type="button" onclick="abrirModalRelatorio()" title="Salvar vendas" aria-label="Salvar vendas"><span class="save-ico" aria-hidden="true">💾</span><span class="save-word">SALVAR</span><span class="save-badge"></span></button>
     </div>
   </header>
   <div class="nav">
     <button class="nav-btn active" data-screen="pedidos" onclick="showScreen('pedidos',this)">CAIXA</button>
-    <button class="nav-btn" data-screen="resumo" onclick="showScreen('resumo',this)">RESUMO</button>
-    <button class="nav-btn" data-screen="catalogo" onclick="showScreen('catalogo',this)">CATÁLOGO</button>
+    <button class="nav-btn" data-screen="resumo" onclick="showScreen('resumo',this)">HOJE</button>
+    <button class="nav-atalho" type="button" onclick="abrirCatalogoDoEscritorio()" title="Abre o Catálogo no Escritório">Catálogo <span aria-hidden="true">↗</span></button>
     <button class="nav-btn" data-screen="personalizar" onclick="showScreen('personalizar',this)">PERSONALIZAR</button>
   </div>
   <div class="screens">
@@ -960,18 +924,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
       <div class="col-sidebar">
         <div class="feira-card" id="feira-card">
           <div class="feira-title">Feira atual</div>
-          <input class="feira-input" id="caixa-feira-input" type="text" maxlength="80" placeholder="nome da feira" oninput="salvarNomeFeira(this.value)" onfocus="confirmarFeiraHoje(false)">
+          <input class="feira-input" id="caixa-feira-input" aria-label="Nome da feira atual" type="text" maxlength="80" placeholder="nome da feira" oninput="salvarNomeFeira(this.value)" onfocus="confirmarFeiraHoje(false)">
           <div class="feira-reminder" id="feira-reminder">
-            <div class="feira-reminder-text">Continuar nessa feira hoje?</div>
+            <div class="feira-reminder-text">Continuar nesta feira hoje?</div>
             <div class="feira-reminder-actions">
-              <button class="feira-reminder-btn" type="button" onclick="confirmarFeiraHoje(true)">OK</button>
+              <button class="feira-reminder-btn" type="button" onclick="confirmarFeiraHoje(true)">SIM</button>
               <button class="feira-reminder-btn secondary" type="button" onclick="trocarFeiraAtual()">TROCAR</button>
             </div>
           </div>
-        </div>
-        <div class="backup-card ok" id="backup-card">
-          <div class="backup-title" id="backup-title">BACKUP OK</div>
-          <button class="backup-mini-btn" id="backup-mini-btn" onclick="abrirModalRelatorio()" style="display:none">BAIXAR</button>
         </div>
         <div class="order-box">
           <div class="order-header">PEDIDO ATUAL</div>
@@ -1002,30 +962,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
     <!-- RESUMO -->
     <div id="screen-resumo" class="screen">
-      <div class="report-filter">
-        <div class="field">
-          <label>VER DIA</label>
-          <input type="date" id="filtro-data" onchange="trocarDiaResumo(this.value)">
-        </div>
-        <button class="report-filter-btn" onclick="voltarResumoHoje()">HOJE</button>
-        <button class="report-filter-btn active-order" id="btn-ordem-resumo" onclick="alternarOrdemResumo()">ORDEM: ANTIGAS PRIMEIRO</button>
-        <div class="selected-day-label" id="selected-day-label"></div>
-      </div>
-      <div class="days-with-data" id="days-with-data"></div>
       <div class="summary-grid">
         <div class="metric"><div class="metric-label">TOTAL DO DIA</div><div class="metric-value private" id="total-dia" onclick="toggleTotalDia()">•••••• <span class="metric-toggle" id="total-dia-toggle">VER</span></div></div>
         <div class="metric"><div class="metric-label">VENDAS</div><div class="metric-value" id="total-vendas">0</div></div>
         <div class="metric"><div class="metric-label">ITENS</div><div class="metric-value" id="total-itens">0</div></div>
-      </div>
-      <div class="summary-actions">
-        <button class="report-btn" onclick="abrirModalRelatorio()">BAIXAR RELATÓRIO</button>
       </div>
       <div class="section-label">HISTÓRICO</div>
       <div class="history-list" id="history-list"></div>
       <div class="section-label">PRODUTOS VENDIDOS HOJE</div>
       <div id="produtos-dia-list"><div class="empty-state">Nenhum produto vendido hoje.</div></div>
       <div class="section-label">MAIS PROCURADOS APÓS ESGOTAMENTO</div>
-      <div id="procurados-list"><div class="empty-state">Nenhum registro ainda.</div></div>
+      <div id="procurados-list"><div class="empty-state">Quando alguém pedir um produto esgotado, ele aparece aqui.</div></div>
     </div>
 
     <!-- CATÁLOGO -->
@@ -1034,7 +981,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         <div class="catalog-head">
           <div class="section-label">PRODUTOS</div>
           <div class="catalog-links">
-            <button class="catalog-link" type="button" onclick="toggleColarSheets()">COLAR DO SHEETS</button>
+            <button class="catalog-link" type="button" onclick="toggleColarSheets()">COLAR DA PLANILHA</button>
             <button class="catalog-link" type="button" id="btn-mass-mode" onclick="toggleSelecionarVarios()">SELECIONAR VÁRIOS</button>
           </div>
         </div>
@@ -1059,13 +1006,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
             <tbody id="catalog-tbody"></tbody>
           </table>
         </div>
-        <div class="sheet-tip">Ordem para colar do Excel ou Sheets: Nome | Preço | Categoria | Status.</div>
+        <div class="sheet-tip">Para colar da planilha, use as colunas: Nome | Preço | Categoria | Status.</div>
       </div>
       <div class="cat-manager">
         <div class="cat-manager-title">CATEGORIAS</div>
         <div class="cat-list" id="cat-list"></div>
         <div class="new-cat-row">
-          <div class="field"><label>NOVA CATEGORIA</label><input type="text" id="inp-cat-nome" placeholder="ex: camisetas"></div>
+          <div class="field"><label>NOVA CATEGORIA</label><input type="text" id="inp-cat-nome" aria-label="Nome da nova categoria" placeholder="ex: camisetas"></div>
           <div class="field"><label>COR BASE</label><div class="color-picker-row" id="cat-color-picker"></div></div>
           <button class="btn-pix-sm btn-green" onclick="adicionarCategoria()"><div class="btn-pix-sm-inner">+ CAT</div></button>
         </div>
@@ -1075,35 +1022,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <!-- ESCRITORIO -->
     <div id="screen-escritorio" class="screen">
       <iframe id="escritorio-frame" class="escritorio-frame" title="Escritório da banca"></iframe>
-    </div>
-
-    <!-- CAIXA DE LUZ -->
-    <div id="screen-caixa-luz" class="screen">
-      <header class="lightbox-header" aria-label="Caixa de luz da loja">
-        <div class="environment-heading">
-          <div class="environment-mark light-mark">C</div>
-          <nav class="env-quick-nav" aria-label="Trocar ambiente">
-            <button class="env-quick-btn" data-env-shortcut="caixa" type="button" onclick="goToEnvironment('caixa')" title="Banca" aria-label="Ir para Banca">🎪</button>
-            <button class="env-quick-btn" data-env-shortcut="escritorio" type="button" onclick="goToEnvironment('escritorio')" title="Escritorio" aria-label="Ir para Escritorio">🗂️</button>
-            <button class="env-quick-btn active" data-env-shortcut="luz" type="button" onclick="goToEnvironment('luz')" title="Caixa de luz" aria-label="Ir para Caixa de luz">💡</button>
-          </nav>
-          <div class="caixa-owner-line">
-            <span class="caixa-owner-title">Caixa de luz da loja</span>
-            <input class="caixa-owner-input" id="luz-owner-input" placeholder="seu nome aqui" onkeydown="handleOwnerKeydown(event)" onblur="salvarOwnerCaixa()">
-            <button class="caixa-owner-name" id="luz-owner-name" type="button" style="display:none" onclick="editarOwnerCaixa('luz')"></button>
-          </div>
-        </div>
-        <div class="top-actions">
-          <button class="top-backup-btn" data-top-backup type="button" onclick="abrirModalRelatorio()" title="Backup">OK</button>
-        </div>
-      </header>
-      <div class="lightbox-body">
-        <section class="lightbox-card">
-          <h2>Integracoes</h2>
-          <p>Conexao com a base operacional, importacao da base e sincronizacao das vendas.</p>
-          <div id="banca-sync-card"></div>
-        </section>
-      </div>
     </div>
 
     <!-- PERSONALIZAR -->
@@ -1144,14 +1062,27 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </div>
 
 <div class="modal-backdrop" id="modal-relatorio" onclick="fecharModalRelatorio(event)">
-  <div class="modal-box" onclick="event.stopPropagation()">
-    <div class="modal-title">Baixar relatório</div>
-    <div class="modal-text">Escolha o arquivo que você quer salvar.</div>
-    <div class="modal-actions">
-      <button class="primary" onclick="baixarRelatorioCSV()">Relatório CSV</button>
-      <button onclick="baixarBackupJSON()">Backup JSON</button>
-      <button class="cancel" onclick="fecharModalRelatorio()">Cancelar</button>
+  <div class="modal-box save-box" onclick="event.stopPropagation()">
+    <div class="modal-title">💾 Salvar vendas</div>
+    <section class="save-section">
+      <div class="save-head">Na planilha</div>
+      <div class="save-status" id="save-sheet-status"></div>
+      <div class="modal-actions"><button class="primary" type="button" onclick="salvarNaPlanilha()">Salvar na planilha</button></div>
+    </section>
+    <section class="save-section">
+      <div class="save-head">Neste aparelho</div>
+      <div class="save-status" id="save-copy-status"></div>
+      <div class="modal-actions save-row">
+        <button type="button" onclick="baixarRelatorioCSV()">Relatório (CSV)</button>
+        <button type="button" onclick="baixarBackupJSON()">Cópia completa</button>
+      </div>
+    </section>
+    <div class="save-footer">
+      <button type="button" onclick="puxarDaPlanilha()">Puxar dados da planilha</button>
+      <span aria-hidden="true">·</span>
+      <button type="button" onclick="window.bancaConfigureSheets&&bancaConfigureSheets();atualizarPainelSalvar()">Trocar conexão</button>
     </div>
+    <div class="modal-actions"><button class="cancel" type="button" onclick="fecharModalRelatorio()">Fechar</button></div>
   </div>
 </div>
 
@@ -1319,8 +1250,6 @@ if(seloLegado&&!personagemBanca){
   personagemBanca=seloLegado;
   try{localStorage.setItem('banca_personagem_png',personagemBanca);}catch(err){}
 }
-let resumoDataSelecionada=new Date().toLocaleDateString('pt-BR');
-let resumoOrdem='asc';
 let backupMarker=JSON.parse(localStorage.getItem('banca_backup_marker')||'null')||{vendaCounter:0,data:'',totalDia:0};
 let escritorioFrameCarregado=false;
 let ambienteAtual='caixa';
@@ -1477,24 +1406,7 @@ function carregarEscritorioFrame(){
   escritorioFrameCarregado=true;
 }
 
-function toggleEnvDrawer(){
-  const drawer=document.getElementById('env-drawer');
-  const backdrop=document.getElementById('env-backdrop');
-  const toggle=document.querySelector('.env-toggle');
-  const willOpen=!drawer.classList.contains('open');
-  drawer.classList.toggle('open',willOpen);
-  backdrop.classList.toggle('open',willOpen);
-  if(toggle)toggle.setAttribute('aria-expanded',willOpen?'true':'false');
-}
 
-function closeEnvDrawer(){
-  const drawer=document.getElementById('env-drawer');
-  const backdrop=document.getElementById('env-backdrop');
-  const toggle=document.querySelector('.env-toggle');
-  drawer.classList.remove('open');
-  backdrop.classList.remove('open');
-  if(toggle)toggle.setAttribute('aria-expanded','false');
-}
 
 function salvarNomeFeira(valor){
   nomeFeiraAtual=String(valor||'').trim();
@@ -1538,45 +1450,67 @@ function atualizarAmbienteUI(){
   const app=document.querySelector('.app');
   if(app){
     app.classList.toggle('env-escritorio',ambienteAtual==='escritorio');
-    app.classList.toggle('env-luz',ambienteAtual==='luz');
   }
-  const caixaBtn=document.getElementById('env-btn-caixa');
-  const escritorioBtn=document.getElementById('env-btn-escritorio');
-  const luzBtn=document.getElementById('env-btn-luz');
-  if(caixaBtn)caixaBtn.classList.toggle('active',ambienteAtual==='caixa');
-  if(escritorioBtn)escritorioBtn.classList.toggle('active',ambienteAtual==='escritorio');
-  if(luzBtn)luzBtn.classList.toggle('active',ambienteAtual==='luz');
   document.querySelectorAll('[data-env-shortcut]').forEach(button=>{
     button.classList.toggle('active',button.dataset.envShortcut===ambienteAtual);
   });
 }
 
 function goToEnvironment(env){
-  if(env==='escritorio'){
-    showScreen('escritorio');
-  }else if(env==='luz'){
-    showScreen('caixa-luz');
-  }else{
-    showScreen('pedidos');
-  }
-  closeEnvDrawer();
+  showScreen(env==='escritorio'?'escritorio':'pedidos');
 }
+
+// Atalho da Banca: vai para o Escritorio ja na aba Catalogo
+function abrirCatalogoDoEscritorio(tentativas=30){
+  if(ambienteAtual!=='escritorio')goToEnvironment('escritorio');
+  const fr=document.getElementById('escritorio-frame');
+  const cw=fr&&fr.contentWindow;
+  if(cw&&cw.showTab&&cw.document.readyState==='complete'){
+    const aba=[...cw.document.querySelectorAll('.tab-btn')].find(b=>b.getAttribute('onclick')==="showTab('catalogo',this)");
+    cw.showTab('catalogo',aba);
+  }else if(tentativas>0){
+    setTimeout(()=>abrirCatalogoDoEscritorio(tentativas-1),100);
+  }
+}
+
+function bancaCatalogoNoEscritorio(mostrar,topo){
+  const sc=document.getElementById('screen-catalogo');
+  if(!sc)return;
+  if(mostrar&&ambienteAtual==='escritorio'){
+    sc.style.setProperty('--office-top',Math.max(0,Math.round(topo||0))+'px');
+    if(!sc.classList.contains('in-office')){
+      sc.classList.add('in-office');
+      renderCatManager();renderCatalog();renderCatSelect();
+    }
+  }else{
+    sc.classList.remove('in-office');
+  }
+}
+
+window.addEventListener('resize',()=>{
+  const fr=document.getElementById('escritorio-frame');
+  try{if(ambienteAtual==='escritorio'&&fr&&fr.contentWindow&&fr.contentWindow.officeSyncCatalogo)fr.contentWindow.officeSyncCatalogo();}catch(e){}
+});
 
 function showScreen(id,btn){
   const screen=document.getElementById('screen-'+id);
   if(!screen)return;
+  bancaCatalogoNoEscritorio(false);
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
   screen.classList.add('active');
   const targetBtn=btn||document.querySelector(`.nav-btn[data-screen="${id}"]`);
   if(targetBtn)targetBtn.classList.add('active');
-  ambienteAtual=id==='escritorio'?'escritorio':(id==='caixa-luz'?'luz':'caixa');
+  ambienteAtual=id==='escritorio'?'escritorio':'caixa';
   atualizarAmbienteUI();
   if(id==='catalogo'){renderCatManager();renderCatalog();renderCatSelect();}
   if(id==='resumo'){renderSummary();renderLog();}
   if(id==='personalizar'){atualizarArteNaInterface();}
-  if(id==='escritorio'){carregarEscritorioFrame();}
-  if(id==='caixa-luz'&&window.bancaSyncRenderStatus){window.bancaSyncRenderStatus();}
+  if(id==='escritorio'){
+    carregarEscritorioFrame();
+    const fr=document.getElementById('escritorio-frame');
+    try{if(fr&&fr.contentWindow&&fr.contentWindow.officeSyncCatalogo)fr.contentWindow.officeSyncCatalogo();}catch(e){}
+  }
 }
 
 function ativarAbasIpad(){
@@ -1592,10 +1526,96 @@ function ativarAbasIpad(){
   });
 }
 
+let ignorarProximoClique=false;
+let timerToqueLongo=null;
+function ativarToqueLongoCaixa(area){
+  let inicioX=0,inicioY=0;
+  const cancelar=()=>{clearTimeout(timerToqueLongo);timerToqueLongo=null;};
+  area.addEventListener('pointerdown',e=>{
+    ignorarProximoClique=false;
+    const btn=e.target.closest('.pix-btn');
+    if(!btn||!btn.dataset.produtoId)return;
+    cancelar();
+    inicioX=e.clientX;inicioY=e.clientY;
+    const id=btn.dataset.produtoId;
+    timerToqueLongo=setTimeout(()=>{
+      timerToqueLongo=null;
+      const prod=produtos.find(x=>String(x.id)===String(id));
+      if(!prod)return;
+      ignorarProximoClique=true;
+      if(navigator.vibrate)navigator.vibrate(25);
+      abrirConfirmacaoEsgotado(prod);
+    },650);
+  });
+  area.addEventListener('pointermove',e=>{if(timerToqueLongo&&Math.hypot(e.clientX-inicioX,e.clientY-inicioY)>10)cancelar();});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>area.addEventListener(ev,cancelar));
+  area.addEventListener('scroll',cancelar,{passive:true});
+}
+// Segurar o produto so abre este painel. O produto so muda de lugar depois de arrastar ate o fim.
+function abrirConfirmacaoEsgotado(prod){
+  fecharConfirmacaoEsgotado();
+  const viraEsgotado=!esgotados.includes(prod.id);
+  const bg=document.createElement('div');
+  bg.className='modal-backdrop open slide-backdrop';bg.id='slide-esgotado';
+  bg.innerHTML=`<div class="modal-box slide-box" role="dialog" aria-modal="true" aria-labelledby="slide-title">
+    <div class="slide-name" id="slide-title"></div>
+    <div class="slide-copy"></div>
+    <div class="slide-track ${viraEsgotado?'is-esgotar':'is-voltar'}">
+      <span class="slide-label"></span>
+      <div class="slide-fill"></div>
+      <button type="button" class="slide-handle" aria-label="">▶</button>
+    </div>
+    <button type="button" class="slide-cancel">Cancelar</button>
+  </div>`;
+  bg.querySelector('.slide-name').textContent=prod.nome.toUpperCase();
+  bg.querySelector('.slide-copy').textContent=viraEsgotado?'Marcar como esgotado?':'Voltar a vender este produto?';
+  bg.querySelector('.slide-label').textContent=viraEsgotado?'ARRASTE PARA ESGOTAR':'ARRASTE PARA VOLTAR';
+  const handle=bg.querySelector('.slide-handle');
+  handle.setAttribute('aria-label',viraEsgotado?'Arraste até o fim para marcar como esgotado':'Arraste até o fim para voltar a vender');
+  bg.addEventListener('click',e=>{if(e.target===bg)fecharConfirmacaoEsgotado();});
+  bg.querySelector('.slide-cancel').onclick=fecharConfirmacaoEsgotado;
+  document.body.appendChild(bg);
+  const track=bg.querySelector('.slide-track');
+  const fill=bg.querySelector('.slide-fill');
+  const label=bg.querySelector('.slide-label');
+  let inicio=0,x=0,arrastando=false;
+  const max=()=>track.clientWidth-handle.offsetWidth-8;
+  const pos=v=>{x=Math.max(0,Math.min(max(),v));handle.style.transform=`translateX(${x}px)`;fill.style.width=(x+handle.offsetWidth/2+4)+'px';label.style.opacity=String(1-x/max());};
+  const confirmar=()=>{
+    fecharConfirmacaoEsgotado();
+    toggleEsgotado(prod.id);
+    avisoCaixa(viraEsgotado?prod.nome.toUpperCase()+' ESGOTADO':prod.nome.toUpperCase()+' DE VOLTA','');
+  };
+  handle.addEventListener('pointerdown',e=>{arrastando=true;inicio=e.clientX-x;handle.setPointerCapture(e.pointerId);track.classList.add('dragging');});
+  handle.addEventListener('pointermove',e=>{if(arrastando)pos(e.clientX-inicio);});
+  const soltar=()=>{
+    if(!arrastando)return;arrastando=false;track.classList.remove('dragging');
+    if(x>=max()*0.92){pos(max());setTimeout(confirmar,120);}else{pos(0);}
+  };
+  handle.addEventListener('pointerup',soltar);
+  handle.addEventListener('pointercancel',soltar);
+  handle.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pos(max());setTimeout(confirmar,120);}});
+  pos(0);
+  handle.focus({preventScroll:true});
+}
+function fecharConfirmacaoEsgotado(){const el=document.getElementById('slide-esgotado');if(el)el.remove();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharConfirmacaoEsgotado();});
+
+function avisoCaixa(titulo,sub){
+  let el=document.getElementById('aviso-caixa');
+  if(!el){el=document.createElement('div');el.id='aviso-caixa';el.className='aviso-caixa';document.body.appendChild(el);}
+  el.innerHTML='<strong></strong><span></span>';
+  el.querySelector('strong').textContent=titulo;
+  el.querySelector('span').textContent=sub||'';
+  el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
 function ativarFeedbackToqueCaixa(){
   const area=document.getElementById('btn-area');
   if(!area||area.dataset.touchReady==='1')return;
   area.dataset.touchReady='1';
+  ativarToqueLongoCaixa(area);
   const limpar=btn=>{if(btn)btn.classList.remove('touch-feedback');};
   area.addEventListener('pointerdown',e=>{
     const btn=e.target.closest('.pix-btn');
@@ -1636,8 +1656,13 @@ function renderProducts(){
 
     const btn=document.createElement('button');
     btn.className='pix-btn'+(qty>0&&!isEsg?' selected':'')+(isEsg?' esgotado':'');
-    btn.onclick=()=>isEsg?prepararProcura(p.id):incrementar(p.id);
-    btn.title=p.nome;
+    btn.onclick=()=>{
+      if(ignorarProximoClique){ignorarProximoClique=false;return;}
+      isEsg?prepararProcura(p.id):incrementar(p.id);
+    };
+    btn.oncontextmenu=e=>e.preventDefault();
+    btn.dataset.produtoId=p.id;
+    btn.title=isEsg?p.nome+' (segure para voltar a vender)':p.nome+' (segure para marcar esgotado)';
 
     const esgTag=isEsg?`<span class="esgotado-badge">ESGOTADO</span>`:'';
     const badgeHtml=isEsg?'':`<span class="pix-badge${qty>0?' visible':''}" style="background:${bb};color:${textColor(bb)}">${qty}</span>`;
@@ -1673,12 +1698,15 @@ function renderProducts(){
   const semCatGroup=criarGrupo('SEM CATEGORIA',semCatAtivos,'#888780',false);
   if(semCatGroup)area.appendChild(semCatGroup);
 
+  const dica=document.createElement('div');
+  dica.className='caixa-dica';
+  dica.textContent='Segure um produto para marcar como esgotado.';
   // Produtos esgotados em uma área separada
   const esgotadosProdutos=produtos.filter(p=>esgotados.includes(p.id));
   if(esgotadosProdutos.length){
     const section=document.createElement('div');
     section.className='exhausted-section';
-    section.innerHTML='<div class="exhausted-section-title">ESGOTADOS</div>';
+    section.innerHTML='<div class="exhausted-section-title">ESGOTADOS</div><div class="caixa-dica">Segure para voltar a vender.</div>';
     const groups=document.createElement('div');
     groups.className='exhausted-groups';
 
@@ -1695,6 +1723,7 @@ function renderProducts(){
     section.appendChild(groups);
     area.appendChild(section);
   }
+  area.appendChild(dica);
 }
 
 function getTotalPedido(){
@@ -1841,7 +1870,7 @@ function incrementar(id){
   selecao[id]=(selecao[id]||0)+1;
   selecaoOrdem=[...selecaoOrdem.filter(x=>x!==id),id];
   itemSelecionadoCorrecao='p:'+id;
-  renderProducts();renderOrderSummary();renderBackupCard();
+  renderProducts();renderOrderSummary();
 }
 
 function correcao(){
@@ -1962,13 +1991,14 @@ function excluirVenda(num){
   salvarVendas();renderSummary();renderLog();renderBackupCard();
 }
 
-function excluirLinhaVenda(num,idx){
-  const venda=vendas.find(v=>v.num===num);
-  if(!venda||!Array.isArray(venda.itens))return;
-  if(!confirm('Excluir este produto da compra?'))return;
+function excluirLinhaVenda(pos,idx){
+  // pos = posicao da venda em `vendas` (o numero da venda pode se repetir entre dias/importacoes)
+  const venda=vendas[pos];
+  if(!venda||!Array.isArray(venda.itens)||venda.data!==dataResumoAtual())return;
+  if(!confirm('Tirar este produto da venda?'))return;
   venda.itens.splice(idx,1);
   if(!venda.itens.length){
-    vendas=vendas.filter(v=>v.num!==num);
+    vendas.splice(pos,1);
   }else{
     recalcularVenda(venda);
   }
@@ -2016,27 +2046,21 @@ function backupRecomendado(){
   return vendasDesde>=20||valorDesde>=500;
 }
 
+function pintarBotaoSalvar(btn,rec,pend){
+  const badge=btn.querySelector('.save-badge');
+  if(badge){badge.textContent=pend>99?'99+':(pend||'');badge.style.display=pend?'block':'none';}
+  btn.title=rec?'Hora de salvar as vendas':(pend?pend+' venda(s) ainda não enviada(s) para a planilha':'Vendas salvas');
+}
 function renderBackupCard(){
-  const card=document.getElementById('backup-card');
   const rec=backupRecomendado();
-  document.querySelectorAll('[data-top-backup]').forEach(btn=>{
-    btn.classList.toggle('recommended',rec);
-    btn.textContent=rec?'BK':'OK';
-    btn.title=rec?'Backup recomendado':'Backup OK';
-  });
+  const pend=vendasPendentesPlanilha();
   const frame=document.getElementById('escritorio-frame');
-  try{
-    if(frame&&frame.contentWindow&&frame.contentWindow.renderOfficeBackupButton){
-      frame.contentWindow.renderOfficeBackupButton(rec);
-    }
-  }catch(err){}
-  if(!card)return;
-  const title=document.getElementById('backup-title');
-  const btn=document.getElementById('backup-mini-btn');
-  card.classList.toggle('recommended',rec);
-  card.classList.toggle('ok',!rec);
-  title.textContent=rec?'BACKUP RECOMENDADO':'BACKUP OK';
-  btn.style.display=rec?'block':'none';
+  const docs=[document];
+  try{if(frame&&frame.contentDocument)docs.push(frame.contentDocument);}catch(err){}
+  docs.forEach(doc=>doc.querySelectorAll('[data-top-backup]').forEach(btn=>{
+    btn.classList.toggle('recommended',rec);
+    pintarBotaoSalvar(btn,rec,pend);
+  }));
 }
 
 function marcarBackupBaixado(){
@@ -2045,7 +2069,27 @@ function marcarBackupBaixado(){
   renderBackupCard();
 }
 
-function abrirModalRelatorio(){document.getElementById('modal-relatorio').classList.add('open');}
+function abrirModalRelatorio(){atualizarPainelSalvar();document.getElementById('modal-relatorio').classList.add('open');}
+function vendasPendentesPlanilha(mesmoSemConexao){if(!mesmoSemConexao&&!planilhaConectada())return 0;try{return window.bancaPendingCount?window.bancaPendingCount():0}catch(e){return 0}}
+function planilhaConectada(){return !!(localStorage.getItem('banca_sheets_api_url')&&localStorage.getItem('banca_sheets_api_token'))}
+function atualizarPainelSalvar(){
+  const sheet=document.getElementById('save-sheet-status');
+  const copy=document.getElementById('save-copy-status');
+  const pend=vendasPendentesPlanilha();
+  if(sheet)sheet.textContent=!planilhaConectada()?'Planilha ainda não conectada. Toque em "Trocar conexão" para ligar.':(pend?(pend===1?'1 venda ainda não enviada.':pend+' vendas ainda não enviadas.'):'Tudo enviado.');
+  if(copy)copy.textContent=backupMarker&&backupMarker.data?'Último salvamento: '+backupMarker.data+'.':'Nenhuma cópia salva ainda.';
+}
+async function salvarNaPlanilha(){
+  if(!window.bancaSyncSales)return;
+  await window.bancaSyncSales();
+  atualizarPainelSalvar();renderBackupCard();
+}
+function puxarDaPlanilha(){
+  const pend=vendasPendentesPlanilha(true);
+  const aviso='Isso troca os produtos, o estoque e as vendas deste aparelho pelos que estão na planilha.'+(pend?'\n\nAtenção: '+pend+(pend===1?' venda ainda não foi enviada e será perdida.':' vendas ainda não foram enviadas e serão perdidas.'):'')+'\n\nContinuar?';
+  if(!confirm(aviso))return;
+  if(window.bancaImportBase)window.bancaImportBase();
+}
 function fecharModalRelatorio(event){
   if(event&&event.target&&event.target.id!=='modal-relatorio')return;
   document.getElementById('modal-relatorio').classList.remove('open');
@@ -2081,128 +2125,28 @@ function baixarRelatorioCSV(){
   baixarArquivo('relatorio_banca_'+dataArquivo()+'.csv',csv,'text/csv;charset=utf-8');
   marcarBackupBaixado();fecharModalRelatorio();
 }
-async function enviarRelatorioSheets(){
-  const rows=linhasRelatorio();
-  if(rows.length<=1){
-    alert('Ainda não há vendas para subir no Sheets.');
-    return;
-  }
-  const tsv=rows.map(r=>r.map(v=>String(v??'').replace(/\t/g,' ').replace(/\r?\n/g,' ')).join('\t')).join('\n');
-  try{
-    await navigator.clipboard.writeText(tsv);
-    marcarBackupBaixado();fecharModalRelatorio();
-    window.open('https://sheets.new','_blank','noopener');
-    alert('Relatório copiado. Quando a planilha abrir, cole com Ctrl+V ou Cmd+V.');
-  }catch(err){
-    baixarArquivo('relatorio_banca_sheets_'+dataArquivo()+'.tsv',tsv,'text/tab-separated-values;charset=utf-8');
-    marcarBackupBaixado();fecharModalRelatorio();
-    alert('Não foi possível copiar automaticamente. Baixei um arquivo para importar no Google Sheets.');
-  }
-}
 function baixarBackupJSON(){
   const json=JSON.stringify(estadoAtual(),null,2);
   baixarArquivo('backup_banca_'+dataArquivo()+'.json',json,'application/json;charset=utf-8');
   marcarBackupBaixado();fecharModalRelatorio();
 }
 
-function dataInputParaBR(valor){
-  if(!valor)return new Date().toLocaleDateString('pt-BR');
-  const [ano,mes,dia]=valor.split('-');
-  if(!ano||!mes||!dia)return new Date().toLocaleDateString('pt-BR');
-  return `${dia}/${mes}/${ano}`;
-}
 
-function dataBRParaInput(valor){
-  if(!valor)return '';
-  const [dia,mes,ano]=valor.split('/');
-  if(!ano||!mes||!dia)return '';
-  return `${ano}-${mes.padStart(2,'0')}-${dia.padStart(2,'0')}`;
-}
 
-function dataResumoAtual(){
-  if(!resumoDataSelecionada)resumoDataSelecionada=new Date().toLocaleDateString('pt-BR');
-  return resumoDataSelecionada;
-}
+// A aba HOJE mostra sempre o dia atual. Dias anteriores ficam no Escritorio > Feiras.
+function dataResumoAtual(){return new Date().toLocaleDateString('pt-BR');}
 
-function trocarDiaResumo(valor){
-  resumoDataSelecionada=dataInputParaBR(valor);
-  renderSummary();
-  renderLog();
-}
 
-function voltarResumoHoje(){
-  resumoDataSelecionada=new Date().toLocaleDateString('pt-BR');
-  const input=document.getElementById('filtro-data');
-  if(input)input.value=dataBRParaInput(resumoDataSelecionada);
-  renderSummary();
-  renderLog();
-}
 
-function atualizarFiltroResumo(){
-  const data=dataResumoAtual();
-  const input=document.getElementById('filtro-data');
-  const label=document.getElementById('selected-day-label');
-  if(input)input.value=dataBRParaInput(data);
-  if(label)label.textContent=data===new Date().toLocaleDateString('pt-BR')?'mostrando hoje':'mostrando '+data;
-}
 
-function datasComVendas(){
-  const unicas=[...new Set(vendas.map(v=>v.data).filter(Boolean))];
-  return unicas.sort((a,b)=>{
-    const da=dataBRParaInput(a);
-    const db=dataBRParaInput(b);
-    return db.localeCompare(da);
-  });
-}
 
-function labelDiaChip(data){
-  const hoje=new Date().toLocaleDateString('pt-BR');
-  if(data===hoje)return 'HOJE';
-  const [dia,mes]=data.split('/');
-  return `${dia}/${mes}`;
-}
 
-function renderDiasComDados(){
-  const el=document.getElementById('days-with-data');
-  if(!el)return;
-  const datas=datasComVendas();
-  if(!datas.length){
-    el.innerHTML='';
-    return;
-  }
-  const selecionada=dataResumoAtual();
-  const hoje=new Date().toLocaleDateString('pt-BR');
-  el.innerHTML='<span class="days-with-data-label">DIAS COM DADOS</span>'+datas.map(data=>{
-    const classes=['day-chip'];
-    if(data===selecionada)classes.push('active');
-    if(data===hoje)classes.push('today');
-    return `<button class="${classes.join(' ')}" onclick="selecionarDiaComDados('${data}')">${labelDiaChip(data)}</button>`;
-  }).join('');
-}
 
-function selecionarDiaComDados(data){
-  resumoDataSelecionada=data;
-  renderSummary();
-  renderLog();
-}
 
-function atualizarBotaoOrdemResumo(){
-  const btn=document.getElementById('btn-ordem-resumo');
-  if(!btn)return;
-  btn.textContent=resumoOrdem==='asc'?'ORDEM: ANTIGAS PRIMEIRO':'ORDEM: RECENTES PRIMEIRO';
-}
 
-function alternarOrdemResumo(){
-  resumoOrdem=resumoOrdem==='asc'?'desc':'asc';
-  atualizarBotaoOrdemResumo();
-  renderLog();
-}
 
 function renderSummary(){
   const diaSelecionado=dataResumoAtual();
-  atualizarFiltroResumo();
-  atualizarBotaoOrdemResumo();
-  renderDiasComDados();
   const vendasDoDia=vendas.filter(v=>v.data===diaSelecionado);
   const totalDia=vendasDoDia.reduce((s,v)=>s+v.total,0);
   const totalItens=vendasDoDia.reduce((s,v)=>s+v.itens.reduce((a,i)=>a+i.qty,0),0);
@@ -2236,7 +2180,7 @@ function renderProdutosDia(vendasHoje){
 function renderProcurados(){
   const el=document.getElementById('procurados-list');
   const entries=Object.entries(procurados).filter(([,v])=>v>0);
-  if(!entries.length){el.innerHTML='<div class="empty-state">Nenhum registro ainda.</div>';return;}
+  if(!entries.length){el.innerHTML='<div class="empty-state">Quando alguém pedir um produto esgotado, ele aparece aqui.</div>';return;}
   entries.sort((a,b)=>b[1]-a[1]);
   el.innerHTML='<div class="procurados-grid">'+entries.map(([id,count])=>{
     const p=produtos.find(x=>x.id==id)||{nome:'produto removido'};
@@ -2250,10 +2194,10 @@ function renderLog(){
   const diaSelecionado=dataResumoAtual();
   const vendasFiltradas=vendas.filter(v=>v.data===diaSelecionado);
   if(!vendasFiltradas.length){
-    el.innerHTML='<div class="history-grid-empty">Nenhuma venda nesse dia.</div>';
+    el.innerHTML='<div class="history-grid-empty">Nenhuma venda hoje ainda.</div>';
     return;
   }
-  const sorted=[...vendasFiltradas].sort((a,b)=>resumoOrdem==='asc'?a.num-b.num:b.num-a.num);
+  const sorted=[...vendasFiltradas].sort((a,b)=>b.num-a.num);
   let html=`<div class="history-grid">
     <div class="history-grid-head">
       <div>Venda</div><div>Hora</div><div>Feira</div><div>Produto</div><div>Qtd</div><div>Subtotal</div><div></div>
@@ -2272,7 +2216,7 @@ function renderLog(){
         <div class="history-grid-prod">${(item.nome||'PRODUTO').toUpperCase()} ${badge}</div>
         <div>${item.qty||0}un</div>
         <div class="history-grid-sub">${sub}</div>
-        <div><button class="btn-remove-row" onclick="excluirLinhaVenda(${v.num},${idx})" title="excluir este produto da compra">✕</button></div>
+        <div><button class="btn-remove-row" onclick="excluirLinhaVenda(${vendas.indexOf(v)},${idx})" title="excluir este produto da compra">✕</button></div>
       </div>`;
     });
     const ajuste=v.ajusteTotal||0;
@@ -2528,10 +2472,10 @@ function renderCatalog(){
     const isEsg=esgotados.includes(p.id);
     const checked=selecionadosCatalogo.includes(p.id)?' checked':'';
     const selectCell=modoSelecaoCatalogo?`<td class="sheet-check"><input class="mass-check" type="checkbox"${checked} onchange="toggleSelecionadoCatalogo(${p.id},this.checked)" aria-label="selecionar ${escapeHtml(p.nome)}"></td>`:'';
-    return`<tr>${selectCell}<td class="sheet-row-num">${String(i+1).padStart(2,'0')}</td><td><input class="sheet-input" value="${escapeHtml(p.nome)}" onchange="atualizarProduto(${p.id},'nome',this.value)"></td><td><input class="sheet-input price" value="${Number(p.preco).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}" onchange="atualizarProduto(${p.id},'preco',this.value)"></td><td><select class="sheet-select" onchange="atualizarProduto(${p.id},'cat',this.value)">${optionList(p.cat)}</select></td><td class="sheet-action"><button class="toggle-esg${isEsg?' on':''}" onclick="toggleEsgotado(${p.id})">${isEsg?'ESGOTADO':'ATIVO'}</button></td><td class="sheet-action"><button class="icon-btn" onclick="removerProduto(${p.id})">✕</button></td></tr>`;
+    return`<tr>${selectCell}<td class="sheet-row-num">${String(i+1).padStart(2,'0')}</td><td><input class="sheet-input" aria-label="Nome do produto" value="${escapeHtml(p.nome)}" onchange="atualizarProduto(${p.id},'nome',this.value)"></td><td><input class="sheet-input price" aria-label="Preço de ${escapeHtml(p.nome)}" value="${Number(p.preco).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}" onchange="atualizarProduto(${p.id},'preco',this.value)"></td><td><select class="sheet-select" aria-label="Categoria de ${escapeHtml(p.nome)}" onchange="atualizarProduto(${p.id},'cat',this.value)">${optionList(p.cat)}</select></td><td class="sheet-action"><button class="toggle-esg${isEsg?' on':''}" onclick="toggleEsgotado(${p.id})">${isEsg?'ESGOTADO':'ATIVO'}</button></td><td class="sheet-action"><button class="icon-btn" onclick="removerProduto(${p.id})">✕</button></td></tr>`;
   }).join('');
   const selectCell=modoSelecaoCatalogo?'<td class="sheet-check"></td>':'';
-  const addRow=`<tr class="new-product-row">${selectCell}<td class="sheet-row-num">+</td><td><input class="sheet-input" type="text" id="inp-nome" placeholder="cole ou digite" onpaste="handleProductPaste(event)"></td><td><input class="sheet-input price" type="text" id="inp-preco" placeholder="0,00"></td><td><select class="sheet-select" id="inp-cat">${optionList('')}</select></td><td class="sheet-action"><span class="toggle-esg">ATIVO</span></td><td class="sheet-action"><button class="btn-pix-sm btn-green" onclick="adicionarProduto()"><div class="btn-pix-sm-inner">+</div></button></td></tr>`;
+  const addRow=`<tr class="new-product-row">${selectCell}<td class="sheet-row-num">+</td><td><input class="sheet-input" type="text" id="inp-nome" aria-label="Nome do novo produto" placeholder="cole ou digite" onpaste="handleProductPaste(event)"></td><td><input class="sheet-input price" type="text" id="inp-preco" aria-label="Preço do novo produto" placeholder="0,00"></td><td><select class="sheet-select" id="inp-cat" aria-label="Categoria do novo produto">${optionList('')}</select></td><td class="sheet-action"><span class="toggle-esg">ATIVO</span></td><td class="sheet-action"><button class="btn-pix-sm btn-green" onclick="adicionarProduto()"><div class="btn-pix-sm-inner">+</div></button></td></tr>`;
   document.getElementById('catalog-tbody').innerHTML=rows+addRow;
   atualizarAcoesMassaCatalogo();
 }
@@ -2572,17 +2516,20 @@ renderProducts();renderOrderSummary();
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>BANCA - ESCRITORIO</title>
+<title>BANCA - ESCRITÓRIO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
+/* TONS NEUTROS: escala unica de cinzas/cremes. Cores com saturacao (categorias, acoes, alertas) ficam como estao. */
+:root{--tone-ink:#1a1a1a;--tone-text:#4d4a44;--tone-muted:#6b685f;--tone-soft:#6e6a61;--tone-line-strong:#bbb7ad;--tone-line:#dcd8cd;--tone-surface:#eceae3;--tone-paper:#f5f4f0;--tone-card:#fffdfa;}
+
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --paper:#f5f4f0;
-  --ink:#1a1a1a;
-  --muted:#787772;
-  --line:#d8d7d2;
-  --card:#fffdfa;
+  --paper:var(--tone-paper);
+  --ink:var(--tone-ink);
+  --muted:var(--tone-muted);
+  --line:var(--tone-line);
+  --card:var(--tone-card);
   --sun:#f5c95b;
   --coral:#ea8f7b;
   --sky:#89b4f8;
@@ -2592,135 +2539,97 @@ renderProducts();renderOrderSummary();
 html,body{height:100%}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
-  background:
-    radial-gradient(circle at top left,rgba(245,201,91,.24),transparent 28%),
-    radial-gradient(circle at bottom right,rgba(109,151,44,.14),transparent 26%),
-    var(--paper);
   color:var(--ink);
-  overflow:hidden;
-}
+  overflow:hidden}
 .app{height:100vh;display:flex;flex-direction:column}
 .topbar{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  display:flex;align-items:center;gap:12px;
   min-height:66px;padding:10px 18px 9px 92px;border-bottom:1px solid var(--line);
   background:rgba(245,244,240,.92);backdrop-filter:blur(10px);
-  flex-shrink:0;
-}
+  flex-shrink:0}
 .brand{display:flex;align-items:center;gap:14px}
-.brand-mark{display:none}
-.environment-mark{
-  width:42px;height:42px;border-radius:11px;
-  display:flex;align-items:center;justify-content:center;flex:0 0 auto;
-  color:#f6f4ed;font-family:"Press Start 2P",monospace;font-size:10px;
-  background:linear-gradient(145deg,var(--mark-top,#2f8f7a),var(--mark-bottom,#17624f));
-  border-top:3px solid var(--mark-light,#76c4aa);border-left:3px solid var(--mark-left,#5fb196);border-right:3px solid var(--mark-dark,#0f4a3d);border-bottom:4px solid var(--mark-shadow,#0b392f);
-}
-.environment-mark.office-mark{--mark-top:#2f8f7a;--mark-bottom:#17624f;--mark-light:#76c4aa;--mark-left:#5fb196;--mark-dark:#0f4a3d;--mark-shadow:#0b392f}
+
 .environment-heading{display:flex;align-items:center;gap:14px;min-width:0}
-.env-quick-nav{display:flex;align-items:center;gap:3px;flex:0 0 auto}
+.env-quick-nav{display:flex;align-items:center;flex:0 0 auto}
 .env-quick-btn{
-  width:30px;height:30px;border:1px solid transparent;border-radius:9px;padding:0;
-  display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;
-  font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:17px;line-height:1;
-  opacity:.48;filter:grayscale(.35);transition:opacity .14s,background .14s,border-color .14s,transform .14s,filter .14s;
-}
-.env-quick-btn:hover{opacity:1;filter:none;background:#eeece5;border-color:#d8d3c8;transform:translateY(-1px)}
-.env-quick-btn.active{opacity:1;filter:none;background:#fff;border-color:#d4cec0;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+  display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;line-height:1;transition:opacity .14s,background .14s,border-color .14s,transform .14s,filter .14s}
+.env-quick-btn:hover{opacity:1;filter:none;border-color:#d8d3c8}
+.env-quick-btn.active{opacity:1;filter:none;border-color:#d4cec0}
 .env-quick-btn:active{transform:translateY(1px)}
 .brand-copy{display:flex;align-items:baseline;gap:8px;flex-wrap:nowrap;min-width:0}
 .brand-copy h1{font-family:"Press Start 2P",monospace;font-size:13px;line-height:1.35;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 .artist-line{display:flex;align-items:baseline;gap:8px;flex-wrap:nowrap;min-width:0}
 .artist-input{
-  min-width:200px;border:1px solid #d5d1c6;border-radius:10px;padding:8px 10px;background:#fff;font-size:13px;font-weight:700;color:#1a1a1a;outline:none;
+  min-width:200px;border:1px solid #d5d1c6;border-radius:8px;padding:8px 10px;background:#fff;font-size:13px;font-weight:700;color:var(--tone-ink);outline:none;
 }
 .artist-name{
   display:inline-flex;align-items:center;cursor:pointer;
   font-family:"Press Start 2P",monospace;font-size:13px;line-height:1.35;letter-spacing:.04em;text-transform:uppercase;
-  color:#1a1a1a;background:transparent;border:1px solid transparent;border-radius:8px;padding:2px 4px;transition:background .15s,border-color .15s;white-space:nowrap;
+  color:var(--tone-ink);background:transparent;border:1px solid transparent;border-radius:8px;padding:2px 4px;transition:background .15s,border-color .15s;white-space:nowrap;
 }
 .artist-name:hover{background:rgba(0,0,0,.04);border-color:#d5d1c6}
-.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
-.top-backup-btn{
-  width:42px;height:42px;border-radius:11px;border:0;cursor:pointer;
+.top-actions{display:flex;align-items:center;gap:8px}
+.top-backup-btn{height:42px;border-radius:8px;border:0;cursor:pointer;
   display:flex;align-items:center;justify-content:center;flex:0 0 auto;
-  font-family:"Press Start 2P",monospace;font-size:9px;line-height:1;text-transform:uppercase;color:#555;
-  background:#deddd8;border-top:3px solid rgba(255,255,255,.45);border-left:3px solid rgba(255,255,255,.25);border-right:3px solid rgba(0,0,0,.18);border-bottom:4px solid rgba(0,0,0,.25);
-  opacity:.7;transition:transform .12s,filter .12s,opacity .12s;
-}
+  font-family:"Press Start 2P",monospace;font-size:9px;line-height:1;text-transform:uppercase;
+  background:var(--tone-line);border-top:3px solid rgba(255,255,255,.45);border-left:3px solid rgba(255,255,255,.25);border-right:3px solid rgba(0,0,0,.18);border-bottom:4px solid rgba(0,0,0,.25);transition:transform .12s,filter .12s,opacity .12s}
 .top-backup-btn:hover{filter:brightness(1.04);opacity:1}
 .top-backup-btn:active{transform:translateY(2px)}
 .top-backup-btn.recommended{background:#FAC775;color:#412402;opacity:1}
 .btn{
-  border:0;cursor:pointer;border-radius:11px;padding:10px 12px;
+  border:0;cursor:pointer;border-radius:8px;padding:10px 12px;
   font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
 }
-.btn.secondary{background:#edeae2;color:#4d4a44;border:1px solid #d8d2c6}
+.btn.secondary{background:var(--tone-surface);color:var(--tone-text);border:1px solid #d8d2c6}
 .btn.primary{
-  background:#6d972c;color:#fff;border-top:2px solid #9ec55d;border-left:2px solid #8eb04f;border-right:2px solid #3e5817;border-bottom:3px solid #304412;
+  background:#4a7518;color:#fff;border-top:2px solid #7ba13a;border-left:2px solid #8eb04f;border-right:2px solid #3e5817;border-bottom:3px solid #304412;
 }
-.shell{flex:1;min-height:0;display:grid;grid-template-columns:1fr minmax(280px,340px)}
+.shell{flex:1;min-height:0;display:grid}
 .content{min-width:0;display:flex;flex-direction:column;overflow:hidden}
-.sidebar{
-  background:linear-gradient(180deg,#f0efe8 0%,#eceae3 100%);
-  border-left:3px solid #ddd8cb;padding:18px 16px 16px;overflow:auto;
-}
+
 .panel-stack{display:flex;flex-direction:column;gap:14px}
-.board-card,.report-card,.ranking-card,.metric-card,.event-card,.phrase-card{
-  background:var(--card);border:1px solid #ddd8cb;border-radius:16px;box-shadow:0 10px 22px rgba(48,47,43,.05);
-}
-.board-hero{padding:16px;background:linear-gradient(135deg,rgba(109,151,44,.1),rgba(255,255,255,.5)),var(--card)}
-.hero-title{
-  font-family:"Press Start 2P",monospace;font-size:12px;line-height:1.5;letter-spacing:.05em;text-transform:uppercase;color:#57554f;
-}
-.hero-grid{margin-top:14px;display:grid;grid-template-columns:1fr;gap:10px}
-.phrase-card{padding:12px 14px;border-width:2px}
-.phrase-card:nth-child(1){background:#fff7de;border-color:#f0d280}
-.phrase-card:nth-child(2){background:#e8f2ff;border-color:#b9d3ff}
-.phrase-card:nth-child(3){background:#ffe9e3;border-color:#f3b8aa}
-.phrase-card:nth-child(4){background:#efe8ff;border-color:#d2c0ff}
-.phrase-text{font-size:14px;line-height:1.45;font-weight:700}
-.phrase-text strong{font-size:21px;letter-spacing:-.04em}
-.quick-stock-card{padding:16px;background:linear-gradient(135deg,rgba(26,132,112,.1),rgba(255,255,255,.58)),var(--card)}
+.board-card,.report-card,.ranking-card,.metric-card,.event-card{
+  background:var(--card)}
+
+.quick-stock-card{padding:16px}
 .quick-stock-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .quick-stock-title{
-  font-family:"Press Start 2P",monospace;font-size:12px;line-height:1.5;letter-spacing:.05em;text-transform:uppercase;color:#57554f;
-}
+  font-family:"Press Start 2P",monospace;line-height:1.5;letter-spacing:.05em;text-transform:uppercase;color:var(--tone-text)}
 .quick-stock-sort{
-  border:1px solid #d8d2c6;background:#edeae2;color:#4d4a44;border-radius:999px;padding:7px 9px;
+  border:1px solid #d8d2c6;background:var(--tone-surface);color:var(--tone-text);border-radius:999px;padding:7px 9px;
   font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;
 }
-.quick-stock-sort:hover{background:#fffdf6}
+.quick-stock-sort:hover{background:var(--tone-card)}
 .quick-stock-list{display:flex;flex-direction:column}
-.quick-stock-row{padding:12px 0;border-bottom:1px solid #ece8de}
+.quick-stock-row{padding:12px 0;border-bottom:1px solid var(--tone-surface)}
 .quick-stock-row:last-child{border-bottom:0}
 .quick-stock-row strong{display:block;font-size:14px;line-height:1.35;text-transform:uppercase}
 .quick-stock-row span{display:block;margin-top:4px;font-size:12px;color:var(--muted);line-height:1.4}
 .quick-stock-row.low span{color:#a14539;font-weight:750}
-.sidebar-section{padding:16px}
-.collapse{border-top:1px solid #e4e0d7;padding-top:8px}
+
+.collapse{border-top:1px solid var(--tone-line);padding-top:8px}
 .collapse summary{
   list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  font-family:"Press Start 2P",monospace;font-size:10px;line-height:1.45;text-transform:uppercase;color:#77756d;
-}
+  font-family:"Press Start 2P",monospace;line-height:1.45;text-transform:uppercase;color:var(--tone-muted)}
 .collapse summary::-webkit-details-marker{display:none}
-.collapse summary::after{content:"+";font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:18px;font-weight:700;color:#77756d}
+.collapse summary::after{content:"+";font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:18px;font-weight:700;color:var(--tone-muted)}
 .collapse[open] summary::after{content:"–"}
 .collapse-body{margin-top:12px}
 .list-clean{display:flex;flex-direction:column;gap:10px}
-.list-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ece8de}
+.list-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--tone-surface)}
 .list-row:last-child{border-bottom:0;padding-bottom:0}
 .list-copy strong{display:block;font-size:13px;line-height:1.35}
 .list-copy span{display:block;margin-top:4px;font-size:12px;color:var(--muted);line-height:1.4}
 .pill{
   display:inline-flex;align-items:center;justify-content:center;min-width:66px;padding:6px 9px;border-radius:999px;
-  background:#f0efe8;border:1px solid #dad7ce;font-size:11px;font-weight:700;color:#5d5b56;
+  background:var(--tone-surface);border:1px solid var(--tone-line);font-size:11px;font-weight:700;color:var(--tone-muted);
 }
 .pill.warn{background:#fff3df;border-color:#efcf92;color:#8a6113}
 .pill.ok{background:#e8f2da;border-color:#c9dba5;color:#4f6c1d}
-.pill.ghost{background:#f2f1ed;color:#7c7b74}
+.pill.ghost{background:var(--tone-paper);color:var(--tone-soft)}
 .tabs{display:flex;gap:0;padding:0 18px;background:rgba(245,244,240,.82);border-bottom:1px solid var(--line);flex-shrink:0}
 .tab-btn{
-  border:0;background:none;padding:14px 16px 15px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:#7a7973;
+  border:0;background:none;padding:14px 16px 15px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--tone-muted);
   border-bottom:2px solid transparent;cursor:pointer;
 }
 .tab-btn.active{color:var(--ink);border-bottom-color:var(--ink);font-weight:700}
@@ -2730,63 +2639,55 @@ body{
 .layout-grid,.section-block{display:grid;gap:14px}
 .event-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .event-head h2,.report-card h3,.ranking-card h3,.event-card h3{
-  font-family:"Press Start 2P",monospace;font-size:10px;line-height:1.45;text-transform:uppercase;color:#78756d;
-}
+  font-family:"Press Start 2P",monospace;line-height:1.45;text-transform:uppercase;color:var(--tone-muted)}
 .event-inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.event-chip{
-  width:220px;max-width:100%;border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.7);
-  font-size:12px;font-weight:700;color:#554f45;
-}
+
 .event-select{
-  width:220px;max-width:100%;border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.78);
+  width:220px;max-width:100%;border:1px solid rgba(0,0,0,.08);border-radius:8px;padding:8px 10px;background:rgba(255,255,255,.78);
   font-size:12px;font-weight:700;color:#554f45;outline:none;
 }
 .event-select:focus{border-color:#9fb66c;box-shadow:0 0 0 2px rgba(109,151,44,.14)}
 .event-card{
   padding:16px;
-  background:
-    radial-gradient(circle at top right,rgba(255,255,255,.55),transparent 35%),
-    linear-gradient(135deg,rgba(137,180,248,.32),rgba(192,176,246,.24) 42%,rgba(245,201,91,.26));
-  border-color:#d5c8f0;
-}
+  border-color:#d5c8f0}
 .metrics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .metric-card{padding:16px}
 .metric-card.small{padding:14px}
-.metric-label{font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.4;text-transform:uppercase;color:#827f75}
+.metric-label{line-height:1.4}
 .metric-value{margin-top:10px;font-size:29px;font-weight:850;letter-spacing:-.05em;line-height:1}
 .metric-card.small .metric-value{font-size:22px}
 .fair-result-note{
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.62);
-  border:1px solid rgba(130,127,117,.22);color:#5f5b52;font-size:12px;font-weight:750;line-height:1.45;
+  margin-top:12px;padding:12px 14px;border-radius:8px;background:rgba(255,255,255,.62);
+  border:1px solid rgba(130,127,117,.22);color:var(--tone-muted);font-size:12px;font-weight:750;line-height:1.45;
 }
-.fair-result-note strong{color:#1f1f1f}
-.fair-result-note .muted{font-weight:650;color:#827f75}
+.fair-result-note strong{color:var(--tone-ink)}
+.fair-result-note .muted{font-weight:650;color:var(--tone-soft)}
 .event-fold-toggle{
-  width:36px;height:36px;border:1px solid #d8d2c6;border-radius:12px;background:#f4f1e8;color:#5f5b52;
+  width:36px;height:36px;border:1px solid #d8d2c6;border-radius:8px;background:var(--tone-paper);color:var(--tone-muted);
   font-size:20px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 3px 0 #cfc8bb;
 }
-.event-fold-toggle:hover{background:#fffdf6}
+.event-fold-toggle:hover{background:var(--tone-card)}
 .fair-panel-details{display:none;margin-top:12px}
 .fair-panel-details.open{display:block}
 .stock-breath{
-  margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.72);
+  margin-top:12px;padding:12px 14px;border-radius:8px;background:rgba(255,255,255,.72);
   border:1px solid rgba(130,127,117,.2);
 }
 .stock-breath-main{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.stock-breath-title{font-family:"Press Start 2P",monospace;font-size:8px;text-transform:uppercase;color:#827f75;line-height:1.5}
-.stock-breath-copy{margin-top:5px;font-size:12px;font-weight:750;color:#5f5b52;line-height:1.45}
-.stock-breath-copy strong{color:#1f1f1f}
+.stock-breath-title{line-height:1.5}
+.stock-breath-copy{margin-top:5px;font-size:12px;font-weight:750;color:var(--tone-muted);line-height:1.45}
+.stock-breath-copy strong{color:var(--tone-ink)}
 .stock-breath-bar{width:190px;max-width:100%;height:14px;border-radius:999px;overflow:hidden;background:#ebe6dc;border:1px solid rgba(0,0,0,.08);flex:0 0 auto}
-.stock-breath-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#5f9f23,#9dc65d)}
+.stock-breath-fill{height:100%;border-radius:999px}
 .stock-breath-details{margin-top:10px;border-top:1px solid rgba(130,127,117,.22);padding-top:10px}
-.stock-breath-details summary{cursor:pointer;list-style:none;font-family:"Press Start 2P",monospace;font-size:8px;text-transform:uppercase;color:#5f5b52;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stock-breath-details summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .stock-breath-details summary::-webkit-details-marker{display:none}
 .stock-breath-details summary::after{content:"+";font-size:14px}
 .stock-breath-details[open] summary::after{content:"-"}
 .stock-breath-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.stock-breath-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(120px,1.4fr) auto;align-items:center;gap:10px;font-size:11px;font-weight:750;color:#5f5b52}
-.stock-breath-name{text-transform:uppercase;color:#1f1f1f}
+.stock-breath-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(120px,1.4fr) auto;align-items:center;gap:10px;font-size:11px;font-weight:750;color:var(--tone-muted)}
+.stock-breath-name{text-transform:uppercase;color:var(--tone-ink)}
 .stock-breath-mini{height:10px;border-radius:999px;overflow:hidden;background:#ebe6dc;border:1px solid rgba(0,0,0,.08)}
 .stock-breath-mini span{display:block;height:100%;border-radius:999px;background:var(--breath-color,#7F77DD)}
 .stock-breath-status{white-space:nowrap}
@@ -2797,119 +2698,117 @@ body{
 .distribution-segment{height:100%}
 .distribution-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .legend-chip{
-  display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.72);font-size:11px;font-weight:700;color:#5a564d;
+  display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.72);font-size:11px;font-weight:700;color:var(--tone-text);
 }
 .legend-dot{width:10px;height:10px;border-radius:50%}
 .ranking-card,.report-card{padding:16px}
 .ranking-list{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow:auto;padding-right:4px}
-.rank-row{padding:10px 0;border-bottom:1px solid #ece8de}
+.rank-row{padding:10px 0;border-bottom:1px solid var(--tone-surface)}
 .rank-row:last-child{border-bottom:0}
 .rank-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .rank-name-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .rank-name{font-size:13px;font-weight:850;line-height:1.35;text-transform:uppercase}
-.rank-cat{font-size:10px;color:#7b786f;text-transform:uppercase;letter-spacing:.05em}
+.rank-cat{font-size:10px;color:var(--tone-muted);text-transform:uppercase;letter-spacing:.05em}
 .rank-stats{display:flex;flex-wrap:wrap;gap:8px}
-.rank-stat{font-size:11px;font-weight:700;color:#595750;background:#f4f1e8;border:1px solid #e2ddd2;padding:6px 8px;border-radius:999px}
+.rank-stat{font-size:11px;font-weight:700;color:var(--tone-text);background:var(--tone-paper);border:1px solid #e2ddd2;padding:6px 8px;border-radius:999px}
 .office-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .sales-event-box{
-  margin-top:14px;padding:14px;border:1px solid #e2ddd2;border-radius:14px;
-  background:linear-gradient(135deg,rgba(245,201,91,.14),rgba(255,255,255,.72));
-}
+  margin-top:14px;padding:14px}
 .sales-event-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
-.sales-event-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px;border:1px solid #ece8de;border-radius:12px;background:rgba(255,255,255,.75)}
-.sales-event-value{font-size:14px;font-weight:800;color:#5a564d;white-space:nowrap}
+.sales-event-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--tone-surface);border-radius:8px;background:rgba(255,255,255,.75)}
+.sales-event-value{font-size:14px;font-weight:800;color:var(--tone-text);white-space:nowrap}
 .fair-list{display:flex;flex-direction:column;gap:14px}
 .fair-card{
-  padding:16px;background:var(--card);border:1px solid #ddd8cb;border-radius:10px;box-shadow:0 10px 22px rgba(48,47,43,.05);
+  padding:16px;background:var(--card);border:1px solid #ddd8cb;border-radius:8px;box-shadow:0 10px 22px rgba(48,47,43,.05);
 }
 .fair-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
 .fair-title{font-size:15px;font-weight:850;line-height:1.3;text-transform:uppercase}
 .fair-subtitle{margin-top:4px;font-size:12px;color:var(--muted);line-height:1.4}
-.fair-total{font-size:13px;font-weight:850;color:#5a564d;white-space:nowrap}
-.fair-sheet{overflow:auto;border:1px solid #cfcfcb;border-radius:10px;background:#fff}
+.fair-total{font-size:13px;font-weight:850;color:var(--tone-text);white-space:nowrap}
+.fair-sheet{overflow:auto;border:1px solid var(--tone-line);border-radius:8px;background:#fff}
 .fair-sheet table{width:100%;min-width:720px;border-collapse:collapse}
-.fair-sheet th,.fair-sheet td{padding:10px;border-bottom:1px solid #e1e1dd;border-right:1px solid #e1e1dd;text-align:left;vertical-align:middle}
-.fair-sheet th{background:#efeee9;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#76746b}
+.fair-sheet th,.fair-sheet td{padding:10px;border-bottom:1px solid var(--tone-line);border-right:1px solid var(--tone-line);text-align:left;vertical-align:middle}
+.fair-sheet th{background:var(--tone-surface);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--tone-muted)}
 .fair-sheet th:last-child,.fair-sheet td:last-child{border-right:0}
 .fair-sheet tr:last-child td{border-bottom:0}
-.fair-expense-name{font-size:13px;font-weight:800;text-transform:uppercase;color:#5a564d}
+.fair-expense-name{font-size:13px;font-weight:800;text-transform:uppercase;color:var(--tone-text)}
 .fair-expense-input{
-  width:100%;border:0;background:transparent;padding:6px 8px;font:inherit;font-size:13px;font-weight:800;text-transform:uppercase;color:#5a564d;outline:none;
+  width:100%;border:0;background:transparent;padding:6px 8px;font:inherit;font-size:13px;font-weight:800;text-transform:uppercase;color:var(--tone-text);outline:none;
 }
-.fair-expense-note{font-size:12px;color:#8a877f}
+.fair-expense-note{font-size:12px;color:var(--tone-soft)}
 .fair-note-input{
-  width:100%;border:0;background:transparent;padding:6px 8px;font:inherit;font-size:12px;color:#5a564d;outline:none;
+  width:100%;border:0;background:transparent;padding:6px 8px;font:inherit;font-size:12px;color:var(--tone-text);outline:none;
 }
 .fair-money-input{
-  width:100%;border:0;background:transparent;padding:6px 8px;text-align:right;font:inherit;font-size:15px;color:#1a1a1a;outline:none;
+  width:100%;border:0;background:transparent;padding:6px 8px;text-align:right;font:inherit;font-size:15px;color:var(--tone-ink);outline:none;
 }
 .fair-expense-input:focus,.fair-note-input:focus,.fair-money-input:focus{box-shadow:inset 0 0 0 2px #639922;background:#fff}
 .fair-line-action{width:58px;text-align:center}
 .fair-remove-line{
-  border:1px solid #ddd8cb;border-radius:999px;background:#faf8f0;color:#77746d;width:28px;height:28px;cursor:pointer;font-weight:900;
+  border:1px solid #ddd8cb;border-radius:999px;background:var(--tone-paper);color:var(--tone-muted);width:28px;height:28px;cursor:pointer;font-weight:900;
 }
 .fair-add-line{
-  margin-top:10px;border:1px solid #d8d2c6;border-radius:10px;background:#edeae2;color:#4d4a44;padding:9px 12px;
+  margin-top:10px;border:1px solid #d8d2c6;border-radius:8px;background:var(--tone-surface);color:var(--tone-text);padding:9px 12px;
   font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;
 }
 .fair-paste{margin-top:10px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch}
 .fair-paste textarea{
-  min-height:42px;border:1px solid #d5d1c6;border-radius:10px;padding:9px 10px;background:#fff;font:inherit;font-size:12px;color:inherit;outline:none;resize:vertical;line-height:1.4;
+  min-height:42px;border:1px solid #d5d1c6;border-radius:8px;padding:9px 10px;background:#fff;font:inherit;font-size:12px;color:inherit;outline:none;resize:vertical;line-height:1.4;
 }
 .fair-paste textarea:focus{border-color:#9fb66c;box-shadow:0 0 0 2px rgba(109,151,44,.14)}
 .fair-paste button{
-  border:1px solid #d8d2c6;border-radius:10px;background:#edeae2;color:#4d4a44;padding:0 12px;
+  border:1px solid #d8d2c6;border-radius:8px;background:var(--tone-surface);color:var(--tone-text);padding:0 12px;
   font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;
 }
 .fair-notes{margin-top:12px}
-.fair-notes label{display:block;margin-bottom:5px;font-size:10px;color:#77746d;text-transform:uppercase;letter-spacing:.05em;font-weight:800}
+.fair-notes label{display:block;margin-bottom:5px;font-size:10px;color:var(--tone-muted);text-transform:uppercase;letter-spacing:.05em;font-weight:800}
 .fair-notes textarea{
-  width:100%;min-height:76px;border:1px solid #d5d1c6;border-radius:10px;padding:9px 10px;background:#fff;font:inherit;color:inherit;outline:none;resize:vertical;line-height:1.4;
+  width:100%;min-height:76px;border:1px solid #d5d1c6;border-radius:8px;padding:9px 10px;background:#fff;font:inherit;color:inherit;outline:none;resize:vertical;line-height:1.4;
 }
 .fair-notes textarea:focus{border-color:#9fb66c;box-shadow:0 0 0 2px rgba(109,151,44,.14)}
 .fair-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
-.fair-toolbar-copy{font-size:12px;color:#77746d;line-height:1.5}
+.fair-toolbar-copy{font-size:12px;color:var(--tone-muted);line-height:1.5}
 .category-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .category-card{
-  padding:14px;border-radius:14px;background:#fdfbf5;border:1px solid #e3ddd2;
+  padding:14px;border-radius:8px;background:var(--tone-card);border:1px solid #e3ddd2;
 }
 .category-card h4{font-size:14px;font-weight:850;line-height:1.3;text-transform:uppercase}
-.category-meta{margin-top:7px;font-size:12px;color:#75726c;line-height:1.45}
+.category-meta{margin-top:7px;font-size:12px;color:var(--tone-muted);line-height:1.45}
 .product-table{display:flex;flex-direction:column;gap:10px}
-.product-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ece8de}
+.product-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--tone-surface)}
 .product-row:last-child{border-bottom:0}
 .sync-note{
-  margin-bottom:14px;padding:12px 14px;border-radius:14px;background:#eef5e5;border:1px solid #d0e0b5;color:#4d6522;font-size:12px;line-height:1.5;
+  margin-bottom:14px;padding:12px 14px;border-radius:8px;background:#eef5e5;border:1px solid #d0e0b5;color:#4d6522;font-size:12px;line-height:1.5;
 }
 .sync-note strong{display:block;margin-bottom:4px}
 .stock-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .stock-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.status-line,.foot-note{font-size:12px;color:#77746d;line-height:1.5}
-.table-wrap{overflow:auto;border:1px solid #cfcfcb;border-radius:14px;background:#fff}
+.status-line,.foot-note{font-size:12px;color:var(--tone-muted);line-height:1.5}
+.table-wrap{overflow:auto;border:1px solid var(--tone-line);border-radius:8px;background:#fff}
 table{width:100%;border-collapse:collapse;min-width:1480px}
-th,td{padding:11px 10px;border-bottom:1px solid #e1e1dd;text-align:left;vertical-align:middle}
-th{position:sticky;top:0;background:#efeee9;z-index:1;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#76746b;border-right:1px solid #d9d9d6}
-td{font-size:13px;border-right:1px solid #e1e1dd;background:#fff}
+th,td{padding:11px 10px;border-bottom:1px solid var(--tone-line);text-align:left;vertical-align:middle}
+th{position:sticky;top:0;background:var(--tone-surface);z-index:1;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--tone-muted);border-right:1px solid var(--tone-line)}
+td{font-size:13px;border-right:1px solid var(--tone-line);background:#fff}
 th:last-child,td:last-child{border-right:none}
-tr:hover td{background:#fcfbf7}
-.col-number,.sheet-row-num{width:62px;text-align:center;color:#88857d;background:#fafaf8!important}
+tr:hover td{background:var(--tone-card)}
+.col-number,.sheet-row-num{width:62px;text-align:center;color:var(--tone-soft);background:var(--tone-card)!important}
 .code-cell{font-family:"Press Start 2P",monospace;font-size:9px;line-height:1.4}
 .code-display{
-  display:inline-flex;align-items:center;justify-content:center;min-width:78px;padding:7px 9px;border:1px solid #d8d2c6;border-radius:10px;
-  background:#fbfaf6;font-family:"Press Start 2P",monospace;font-size:9px;line-height:1.4;color:#4f4d47;
+  display:inline-flex;align-items:center;justify-content:center;min-width:78px;padding:7px 9px;border:1px solid #d8d2c6;border-radius:8px;
+  background:var(--tone-card);font-family:"Press Start 2P",monospace;font-size:9px;line-height:1.4;color:var(--tone-text);
 }
 .input{
-  width:100%;border:1px solid #d5d1c6;border-radius:10px;padding:9px 10px;background:#fff;font:inherit;color:inherit;
+  width:100%;border:1px solid #d5d1c6;border-radius:8px;padding:9px 10px;background:#fff;font:inherit;color:inherit;
 }
 .input.compact{padding:7px 8px;font-size:12px}
 .input.money{text-align:right}
 .sheet-input{
-  width:100%;height:35px;border:0;border-radius:0;background:transparent;padding:0 .55rem;font-size:13px;color:#1a1a1a;outline:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  width:100%;height:35px;border:0;border-radius:0;background:transparent;padding:0 .55rem;font-size:13px;color:var(--tone-ink);outline:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 }
 .sheet-input:focus,.sheet-select:focus{box-shadow:inset 0 0 0 2px #639922;background:#fff}
 .sheet-input.price{text-align:right}
 .sheet-select{
-  appearance:none;background:transparent;border:0;width:100%;height:35px;padding:0 .55rem;font-size:13px;color:#1a1a1a;outline:none;
+  appearance:none;background:transparent;border:0;width:100%;height:35px;padding:0 .55rem;font-size:13px;color:var(--tone-ink);outline:none;
 }
 .stock-save-feedback{font-size:12px;font-weight:800;color:#639922;min-width:64px;text-align:right}
 .stock-table .sheet-name{width:260px}
@@ -2918,27 +2817,26 @@ tr:hover td{background:#fcfbf7}
 .stock-table .sheet-small{width:120px}
 .stock-table .sheet-money{width:140px}
 .status-chip{
-  display:inline-flex;align-items:center;justify-content:center;border:1px solid #ddd;border-radius:999px;padding:4px 10px;font-size:10px;color:#777;background:#fff;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--tone-line);border-radius:999px;padding:4px 10px;font-size:10px;color:var(--tone-muted);background:#fff;white-space:nowrap;
 }
-.status-chip.on{background:#f0f0ee;color:#1a1a1a;border-color:#aaa;font-weight:600}
+.status-chip.on{background:var(--tone-paper);color:var(--tone-ink);border-color:var(--tone-line-strong);font-weight:600}
 .cell-stack{display:flex;flex-direction:column;gap:4px}
 .cell-stack strong{font-size:13px;line-height:1.3}
-.cell-stack span{font-size:11px;color:#8a877f;text-transform:uppercase}
+.cell-stack span{font-size:11px;color:var(--tone-soft);text-transform:uppercase}
 .read-only{display:inline-flex;flex-direction:column;gap:3px}
 .read-only strong{font-size:13px;line-height:1.3}
 .read-only span{font-size:11px;color:var(--muted);text-transform:uppercase}
 .toggle{
-  appearance:none;width:22px;height:22px;border-radius:7px;border:1px solid #cfc9bb;background:#f2f0ea;cursor:pointer;display:inline-block;position:relative;
-}
+  appearance:none;border-radius:4px;border:1px solid #cfc9bb;background:var(--tone-paper);cursor:pointer;display:inline-block;position:relative}
 .toggle:checked{background:#ddeac8;border-color:#b6cf8a}
 .toggle:checked::after{content:"";position:absolute;inset:5px;border-radius:4px;background:var(--green)}
-.muted-tag{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:999px;background:#eeece5;color:#7c7a74;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.empty{padding:18px;border:1px dashed #d2cec4;border-radius:14px;background:#fbfaf6;font-size:13px;color:#807d74}
-@media (max-width:1180px){
+.muted-tag{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:999px;background:var(--tone-surface);color:var(--tone-muted);font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.empty{padding:18px;border:1px dashed var(--tone-line);border-radius:8px;background:var(--tone-card);font-size:13px}
+@media (max-width:900px){
   body{overflow:auto}
   .app{height:auto;min-height:100vh}
-  .shell{grid-template-columns:1fr}
-  .sidebar{border-left:0;border-top:3px solid #ddd8cb}
+  
+  
   .metrics-grid,.office-grid,.category-cards{grid-template-columns:1fr}
 }
 @media (max-width:720px){
@@ -2953,28 +2851,100 @@ tr:hover td{background:#fcfbf7}
   .screen{padding:14px}
   .rank-top{align-items:flex-start}
 }
+
+/* BOTAO SALVAR */
+.top-backup-btn{position:relative;width:auto;padding:0 10px;gap:6px;opacity:1;color:var(--tone-text)}
+.top-backup-btn .save-ico{font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:17px;line-height:1;filter:grayscale(.5);opacity:.75}
+.top-backup-btn .save-word{display:none;font-family:'Press Start 2P',monospace;font-size:9px}
+.top-backup-btn.recommended .save-ico{filter:none;opacity:1}
+.top-backup-btn.recommended .save-word{display:inline}
+.top-backup-btn .save-badge{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:8px;
+  background:var(--tone-ink);color:#fff;font:700 10px/18px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;display:none}
+
+/* ESTILO DA BANCA NO ESCRITORIO
+   Funcao dos degrades originais, mantida aqui com a linguagem da Banca:
+   1. Destaque: o card "Resumo da feira" e o principal da tela. Antes: degrade ceu > lilas > sol.
+      Agora: as mesmas 3 cores em faixas duras (degrade "em pixel").
+   2. Assunto por cor: verde = visao geral, verde-agua = estoque, amarelo = feiras/dinheiro.
+      Antes: veu degrade. Agora: fundo chapado na mesma cor.
+   3. Barra de folego: e um dado, fica verde chapado.
+   O que saiu por ser so decoracao: brilho radial do fundo, degrade da lateral, sombras suaves.
+   Cards seguem a borda pixel da Banca: luz em cima/esquerda, sombra embaixo/direita. */
+body{background:var(--paper)}
+
+.board-card,.report-card,.ranking-card,.metric-card,.event-card,.quick-stock-card,.sales-event-box{
+  border:0;border-radius:8px;box-shadow:none;
+  border-top:3px solid rgba(255,255,255,.65);border-left:3px solid rgba(255,255,255,.4);
+  border-right:3px solid rgba(0,0,0,.09);border-bottom:4px solid rgba(0,0,0,.15)}
+
+.quick-stock-card{background:var(--tone-paper)}
+.sales-event-box{background:#faf1d8}
+.event-card{background:linear-gradient(135deg,#dde7fb 0 34%,#e8e1fa 34% 67%,#faefd0 67% 100%)}
+.metric-card{background:var(--tone-card)}
+.stock-breath-fill{background:#6d9f2c}
+
+/* Sem coluna lateral: o Estoque rapido virou um card no Painel */
+.shell{grid-template-columns:1fr}
+#tab-painel .quick-stock-card{margin-top:14px}
+#tab-painel .quick-stock-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:24px}
+/* VENDAS POR DIA (dias anteriores, antes ficavam no Resumo da Banca) */
+.day-sales-card{padding:16px;margin-bottom:18px} /* usa .board-card */
+.day-sales-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.day-sales-head h3{font-family:"Press Start 2P",monospace;font-size:11px;text-transform:uppercase;color:var(--tone-text)}
+.day-sales-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.day-chip{border:1px solid var(--tone-line);background:#fff;border-radius:4px;padding:6px 10px;font-size:12px;font-weight:600;color:var(--tone-muted);cursor:pointer}
+.day-chip.active{background:var(--tone-ink);border-color:var(--tone-ink);color:#fff}
+.day-sales-scroll{max-height:340px;overflow:auto;border:1px solid var(--tone-line);border-radius:4px;background:#fff}
+.day-sales-table{width:100%;min-width:0;border-collapse:collapse}
+.day-sales-table th{position:sticky;top:0;background:var(--tone-surface);text-align:left;padding:8px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--tone-muted)}
+.day-sales-table td{padding:8px 10px;border-top:1px solid var(--tone-surface);font-size:13px}
+
+/* ACESSIBILIDADE (escritorio) */
+
+.artist-input{min-height:44px}
+.top-backup-btn{min-height:44px;min-width:48px}
+.quick-stock-sort{min-height:36px}
+.event-select{min-height:44px}
+.empty{color:var(--tone-muted)}
+.toggle{width:28px;height:28px}
+/* REGRA DO PIXEL (escritorio) - mesma regra da banca */
+.metric-label,.stock-breath-title,.stock-breath-details summary{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tone-muted)}
+.quick-stock-title,.collapse summary,.event-head h2,.report-card h3,.ranking-card h3,.event-card h3{font-size:11px}
+/* TOPO SIMPLIFICADO */
+.topbar{padding-left:18px;justify-content:flex-start}
+.env-quick-nav{margin-left:auto;gap:2px;padding:3px;background:var(--tone-surface);border:1px solid #dcd8cd;border-radius:8px}
+.env-quick-btn{width:auto;height:44px;padding:0 12px;gap:6px;border:0;border-radius:4px;opacity:1;filter:none;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;font-weight:600;color:var(--tone-muted);white-space:nowrap}
+.env-quick-btn:hover{transform:none;background:rgba(255,255,255,.5);border:0}
+.env-quick-btn .env-ico{font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:15px;filter:grayscale(.6);opacity:.6}
+.env-quick-btn.active{background:#fff;color:var(--tone-ink);border:0;box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.env-quick-btn.active .env-ico{filter:none;opacity:1}
+.top-actions{margin-left:8px}
+@media (max-width:720px){
+  .topbar{padding-left:12px}
+  .env-quick-btn{padding:0 9px}
+  .env-quick-btn .env-label{display:none}
+}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="topbar">
     <div class="brand environment-heading">
-      <div class="environment-mark office-mark">E</div>
-      <nav class="env-quick-nav" aria-label="Trocar ambiente">
-        <button class="env-quick-btn" type="button" onclick="parent.goToEnvironment('caixa')" title="Banca" aria-label="Ir para Banca">🎪</button>
-        <button class="env-quick-btn active" type="button" onclick="parent.goToEnvironment('escritorio')" title="Escritorio" aria-label="Ir para Escritorio">🗂️</button>
-        <button class="env-quick-btn" type="button" onclick="parent.goToEnvironment('luz')" title="Caixa de luz" aria-label="Ir para Caixa de luz">💡</button>
-      </nav>
       <div class="brand-copy">
-        <h1>Escritorio da loja</h1>
+        <h1 aria-label="Escritório da loja">Escritorio da loja</h1>
         <div class="artist-line">
-          <input class="artist-input" id="artist-input" placeholder="seu nome aqui" onkeydown="handleArtistKeydown(event)" onblur="saveArtistName()">
+          <input class="artist-input" id="artist-input" aria-label="Nome da banca" placeholder="seu nome aqui" onkeydown="handleArtistKeydown(event)" onblur="saveArtistName()">
           <button class="artist-name" id="artist-name" type="button" style="display:none" onclick="editArtistName()"></button>
         </div>
       </div>
     </div>
+    <nav class="env-quick-nav" aria-label="Trocar ambiente">
+        <button class="env-quick-btn" type="button" onclick="parent.goToEnvironment('caixa')" title="Banca" aria-label="Ir para Banca"><span class="env-ico" aria-hidden="true">🎪</span><span class="env-label">Banca</span></button>
+        <button class="env-quick-btn active" type="button" onclick="parent.goToEnvironment('escritorio')" title="Escritório" aria-label="Ir para Escritório"><span class="env-ico" aria-hidden="true">🗂️</span><span class="env-label">Escritório</span></button>
+      </nav>
     <div class="top-actions">
-      <button class="top-backup-btn" data-office-backup type="button" onclick="parent.abrirModalRelatorio&&parent.abrirModalRelatorio()" title="Backup">OK</button>
+      <button class="top-backup-btn" data-top-backup type="button" onclick="parent.abrirModalRelatorio&&parent.abrirModalRelatorio()" title="Salvar vendas" aria-label="Salvar vendas"><span class="save-ico" aria-hidden="true">💾</span><span class="save-word">SALVAR</span><span class="save-badge"></span></button>
     </div>
   </header>
 
@@ -2982,6 +2952,7 @@ tr:hover td{background:#fcfbf7}
     <main class="content">
       <nav class="tabs">
         <button class="tab-btn active" type="button" onclick="showTab('painel',this)">Painel</button>
+        <button class="tab-btn" type="button" onclick="showTab('catalogo',this)">Catálogo</button>
         <button class="tab-btn" type="button" onclick="showTab('estoque',this)">Estoque</button>
         <button class="tab-btn" type="button" onclick="showTab('feiras',this)">Feiras</button>
       </nav>
@@ -2993,7 +2964,7 @@ tr:hover td{background:#fcfbf7}
               <div class="event-head">
                 <h2>Resumo da feira</h2>
                 <div class="event-inline">
-                  <select class="event-select" id="event-select" onchange="setEventoSelecionado(this.value)">
+                  <select class="event-select" id="event-select" aria-label="Escolher feira" onchange="setEventoSelecionado(this.value)">
                     <option>Sem feira</option>
                   </select>
                   <button class="event-fold-toggle" id="event-fold-toggle" type="button" onclick="toggleFairPanel()" aria-label="Abrir detalhes da feira">+</button>
@@ -3025,20 +2996,20 @@ tr:hover td{background:#fcfbf7}
               <div class="stock-breath" id="stock-breath">
                 <div class="stock-breath-main">
                   <div>
-                    <div class="stock-breath-title">Folego do estoque</div>
-                    <div class="stock-breath-copy" id="stock-breath-copy">Preencha os lotes no Estoque para ver o folego.</div>
+                    <div class="stock-breath-title">Fôlego do estoque</div>
+                    <div class="stock-breath-copy" id="stock-breath-copy">Preencha quantidade e custo no Estoque para ver o fôlego.</div>
                   </div>
                   <div class="stock-breath-bar" aria-hidden="true"><div class="stock-breath-fill" id="stock-breath-fill" style="width:0%"></div></div>
                 </div>
                 <details class="stock-breath-details">
-                  <summary>Folego por categoria</summary>
+                  <summary>Fôlego por categoria</summary>
                   <div class="stock-breath-list" id="stock-breath-list"></div>
                 </details>
               </div>
 
               <div class="fair-panel-details" id="fair-panel-details">
                 <article class="report-card">
-                  <h3>Distribuicao de produtos no evento</h3>
+                  <h3 aria-label="Distribuição de produtos na feira">Distribuicao de produtos na feira</h3>
                   <div class="distribution-line" id="painel-barras"></div>
                   <div class="distribution-legend" id="painel-legenda"></div>
                 </article>
@@ -3048,6 +3019,13 @@ tr:hover td{background:#fcfbf7}
                   <div class="ranking-list" id="painel-produtos"></div>
                 </article>
               </div>
+            </section>
+            <section class="board-card quick-stock-card">
+              <div class="quick-stock-head">
+                <div class="quick-stock-title" aria-label="Estoque rápido">Estoque rapido</div>
+                <button class="quick-stock-sort" id="quick-stock-sort" type="button" onclick="toggleQuickStockSort()">urgência</button>
+              </div>
+              <div class="quick-stock-list" id="quick-stock-list"></div>
             </section>
 
             <section class="section-block">
@@ -3079,14 +3057,14 @@ tr:hover td{background:#fcfbf7}
 
         <section class="screen" id="tab-estoque">
           <div class="sync-note">
-            <strong>Base compartilhada com a Caixa</strong>
-            Nome, categoria e preco de venda puxam do catalogo atual. Aqui o foco e preencher lote e custo sem perder a logica da tabela que o pessoal ja usa.
+            <strong>Mesma lista do Catálogo</strong>
+            Nome, categoria e preço vêm do Catálogo. Aqui você preenche quantidade e custo de cada lote.
           </div>
 
           <div class="stock-toolbar">
-            <div class="status-line" id="stock-status">0 itens sincronizados</div>
+            <div class="status-line" id="stock-status">0 itens vindos do Catálogo</div>
             <div class="stock-actions">
-              <button class="btn secondary" type="button" onclick="sincronizarEscritorio()">Sincronizar catalogo</button>
+              <button class="btn secondary" type="button" onclick="sincronizarEscritorio()">Atualizar do Catálogo</button>
               <button class="btn primary" id="stock-save-btn" type="button" onclick="salvarEstoqueAgora()">Salvar agora</button>
               <span class="stock-save-feedback" id="stock-save-feedback" aria-live="polite"></span>
             </div>
@@ -3097,7 +3075,7 @@ tr:hover td{background:#fcfbf7}
               <thead>
                 <tr>
                   <th class="sheet-row-num">Item</th>
-                  <th class="sheet-small">Codigo</th>
+                  <th class="sheet-small">Código</th>
                   <th class="sheet-name">Nome</th>
                   <th class="sheet-cat">Categoria</th>
                   <th class="sheet-flag">Estoque</th>
@@ -3119,11 +3097,17 @@ tr:hover td{background:#fcfbf7}
           <div class="foot-note">`Qtd` segue a tabela original: e a quantidade produzida no lote. `Vendido` e `Sobra` entram como camada nova, ligada as vendas ja registradas na Caixa.</div>
         </section>
 
+        <section class="screen" id="tab-catalogo"></section>
         <section class="screen" id="tab-feiras">
+          <div class="board-card day-sales-card">
+            <div class="day-sales-head"><h3>Vendas por dia</h3><span class="status-line" id="day-sales-total"></span></div>
+            <div class="day-sales-chips" id="day-sales-chips"></div>
+            <div id="day-sales-list"></div>
+          </div>
           <div class="fair-toolbar">
             <div>
               <div class="status-line" id="fair-status">0 feiras encontradas</div>
-              <div class="fair-toolbar-copy">Caderno simples para anotar gastos ligados ao nome da feira usado na Caixa.</div>
+              <div class="fair-toolbar-copy">Anote aqui os gastos de cada feira. O nome da feira é o que você digita no Caixa.</div>
             </div>
             <button class="btn primary" type="button" onclick="salvarFeiras()">Salvar feiras</button>
           </div>
@@ -3132,17 +3116,6 @@ tr:hover td{background:#fcfbf7}
       </div>
     </main>
 
-    <aside class="sidebar">
-      <div class="panel-stack">
-        <section class="board-card quick-stock-card">
-          <div class="quick-stock-head">
-            <div class="quick-stock-title">Estoque rapido</div>
-            <button class="quick-stock-sort" id="quick-stock-sort" type="button" onclick="toggleQuickStockSort()">urgencia</button>
-          </div>
-          <div class="quick-stock-list" id="quick-stock-list"></div>
-        </section>
-      </div>
-    </aside>
   </div>
 </div>
 
@@ -3452,14 +3425,38 @@ function renderArtist(){
     label.style.display="none";
   }
 }
-function renderOfficeBackupButton(recommended=false){
-  document.querySelectorAll("[data-office-backup]").forEach(btn=>{
-    btn.classList.toggle("recommended",!!recommended);
-    btn.textContent=recommended?"BK":"OK";
-    btn.title=recommended?"Backup recomendado":"Backup OK";
-  });
+function showTab(tab,button){document.querySelectorAll(".tab-btn").forEach(item=>item.classList.toggle("active",item===button));document.querySelectorAll(".screen").forEach(screen=>screen.classList.remove("active"));document.getElementById("tab-"+tab).classList.add("active");officeSyncCatalogo()}
+window.addEventListener("scroll",()=>{if(document.body.classList.contains("catalogo-aberto"))officeSyncCatalogo()},{passive:true});
+function officeSyncCatalogo(){
+  const ativo=document.getElementById("tab-catalogo");
+  const mostrar=!!(ativo&&ativo.classList.contains("active"));
+  document.body.classList.toggle("catalogo-aberto",mostrar);
+  if(!mostrar&&renderPendente){renderPendente=false;renderAll()}
+  const tabs=document.querySelector(".tabs");
+  let topo=0;
+  try{topo=(window.frameElement?window.frameElement.getBoundingClientRect().top:0)+(tabs?tabs.getBoundingClientRect().bottom:0)}catch(e){}
+  try{if(parent&&parent.bancaCatalogoNoEscritorio)parent.bancaCatalogoNoEscritorio(mostrar,topo)}catch(e){}
 }
-function showTab(tab,button){document.querySelectorAll(".tab-btn").forEach(item=>item.classList.toggle("active",item===button));document.querySelectorAll(".screen").forEach(screen=>screen.classList.remove("active"));document.getElementById("tab-"+tab).classList.add("active")}
+let diaVendasSelecionado="";
+function selecionarDiaVendas(data){diaVendasSelecionado=data;renderVendasPorDia()}
+function renderVendasPorDia(){
+  const chips=document.getElementById("day-sales-chips");
+  const list=document.getElementById("day-sales-list");
+  const totalEl=document.getElementById("day-sales-total");
+  if(!chips||!list)return;
+  const chave=d=>{const s=String(d);let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+m[2]+m[3];m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+m[2].padStart(2,"0")+m[1].padStart(2,"0"):s};
+  const rotulo=d=>{const s=String(d);const m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(!m)return s;const dm=m[1].padStart(2,"0")+"/"+m[2].padStart(2,"0");return m[3]===String(new Date().getFullYear())?dm:dm+"/"+m[3].slice(2)};
+  const datas=[...new Set(vendas.map(v=>v.data).filter(Boolean))].sort((a,b)=>chave(b).localeCompare(chave(a)));
+  if(!datas.length){chips.innerHTML="";if(totalEl)totalEl.textContent="";list.innerHTML='<div class="empty">Os dias aparecem aqui depois da primeira venda.</div>';return}
+  if(!datas.includes(diaVendasSelecionado))diaVendasSelecionado=datas[0];
+  chips.innerHTML=datas.map(d=>`<button type="button" class="day-chip${d===diaVendasSelecionado?" active":""}" data-dia="${escapeHtml(d)}">${escapeHtml(rotulo(d))}</button>`).join("");
+  chips.onclick=e=>{const b=e.target.closest("[data-dia]");if(b)selecionarDiaVendas(b.dataset.dia)};
+  const doDia=vendas.filter(v=>v.data===diaVendasSelecionado).sort((a,b)=>(a.num||0)-(b.num||0));
+  const total=doDia.reduce((s,v)=>s+Number(v.total||0),0);
+  if(totalEl)totalEl.textContent=`${doDia.length} ${doDia.length===1?"venda":"vendas"} • ${formatMoney(total)}`;
+  const linhas=doDia.map(v=>(v.itens||[]).map((item,idx)=>`<tr><td>${idx===0?escapeHtml(String(v.num||"")):""}</td><td>${idx===0?escapeHtml(v.hora||""):""}</td><td>${idx===0?escapeHtml(v.feira||""):""}</td><td>${escapeHtml(item.nome||"")}${item.brinde?' <span class="muted-tag">brinde</span>':""}</td><td>${formatNumber(item.qty||0)}</td><td>${item.brinde?"—":formatMoney((item.preco||0)*(item.qty||0))}</td></tr>`).join("")).join("");
+  list.innerHTML=`<div class="day-sales-scroll"><table class="day-sales-table"><thead><tr><th>Venda</th><th>Hora</th><th>Feira</th><th>Produto</th><th>Qtd</th><th>Subtotal</th></tr></thead><tbody>${linhas}</tbody></table></div>`;
+}
 function updateStockField(productId,field,value){const row=estoque.find(item=>String(item.productId)===String(productId));if(!row)return;if(field==="estoque"||field==="pronto")row[field]=!!value;if(field==="qtd"||field==="custo")row[field]=parseNumber(value);salvarTudo()}
 function categoryOptions(selected){
   return '<option value="">Sem categoria</option>'+categorias.map(cat=>`<option value="${escapeHtml(String(cat.id))}"${String(cat.id)===String(selected)?" selected":""}>${escapeHtml(cat.nome)}</option>`).join("")+'<option value="__new__">+ nova categoria</option>';
@@ -3579,7 +3576,7 @@ function renderSidebar(){
   const button=document.getElementById("quick-stock-sort");
   const list=document.getElementById("quick-stock-list");
   if(!button||!list)return;
-  button.textContent=quickStockSort==="urgencia"?"urgencia":"A-Z";
+  button.textContent=quickStockSort==="urgencia"?"urgência":"A-Z";
   const rows=[...(metricas.quickStock||[])];
   rows.sort((a,b)=>{
     if(quickStockSort==="az")return a.nome.localeCompare(b.nome);
@@ -3591,7 +3588,7 @@ function renderSidebar(){
     const duration=row.fairs===null?"":` · dura ${formatNumber(row.fairs,1)} feiras`;
     const low=row.fairs!==null&&row.fairs<1?" low":"";
     return `<div class="quick-stock-row${low}"><strong>${escapeHtml(row.nome)}</strong><span>estoque ${formatNumber(row.remainder)}${duration}</span></div>`;
-  }).join(""):'<div class="empty">Preencha os lotes no Estoque para ver o resumo rapido.</div>';
+  }).join(""):'<div class="empty">Preencha quantidade e custo no Estoque para ver este resumo.</div>';
 }
 
 function renderPainel(){
@@ -3616,7 +3613,7 @@ function renderPainel(){
   if(breathCopy&&breathFill&&breathList){
     breathFill.style.width=`${Math.max(0,Math.min(100,breath.percent))}%`;
     if(!breath.prepared){
-      breathCopy.innerHTML="Preencha os lotes no Estoque para ver o folego.";
+      breathCopy.innerHTML="Preencha quantidade e custo no Estoque para ver o fôlego.";
     }else if(!breath.sold){
       breathCopy.innerHTML=`Ainda nao houve venda nessa feira. Lote preparado: <strong>${formatNumber(breath.prepared)}</strong> unidades.`;
     }else{
@@ -3666,14 +3663,14 @@ function renderPainel(){
   document.getElementById("office-categorias").innerHTML=officeCats.length?officeCats.map(cat=>`<article class="category-card" style="border-color:${cat.cor}55;background:linear-gradient(180deg,${cat.cor}18,#fffdfa)"><h4>${escapeHtml(cat.nome)}</h4><div class="category-meta">${formatMoney(cat.revenue)} faturados • ${formatNumber(cat.sold)} vendidos • ${formatNumber(cat.remainder)} de sobra</div></article>`).join(""):'<div class="empty">As categorias aparecem aqui quando houver vendas ou estoque.</div>';
 
   const officeProducts=metricas.products.slice(0,8);
-  document.getElementById("office-produtos").innerHTML=officeProducts.length?officeProducts.map(row=>`<div class="product-row"><div class="list-copy"><strong>${escapeHtml(row.nome)}</strong><span>${escapeHtml(row.categoria)} • ${row.vendido===null?"ambíguo":`${formatNumber(row.vendido)} vendidos`} • sobra ${row.sobra===null?"—":formatNumber(row.sobra)}</span></div><div class="pill ghost">${formatMoney(row.revenue)}</div></div>`).join(""):'<div class="empty">Os produtos mais fortes aparecem aqui quando houver historico.</div>';
+  document.getElementById("office-produtos").innerHTML=officeProducts.length?officeProducts.map(row=>`<div class="product-row"><div class="list-copy"><strong>${escapeHtml(row.nome)}</strong><span>${escapeHtml(row.categoria)} • ${row.vendido===null?"ambíguo":`${formatNumber(row.vendido)} vendidos`} • sobra ${row.sobra===null?"—":formatNumber(row.sobra)}</span></div><div class="pill ghost">${formatMoney(row.revenue)}</div></div>`).join(""):'<div class="empty">Os produtos que mais vendem aparecem aqui quando houver vendas.</div>';
   document.getElementById("office-feiras").innerHTML=metricas.feiraVendas.length?metricas.feiraVendas.map(item=>`<div class="sales-event-row"><div class="list-copy"><strong>${escapeHtml(item.nome)}</strong><span>total de vendas da feira</span></div><div class="sales-event-value">${formatMoney(item.total)}</div></div>`).join(""):'<div class="empty">As feiras aparecem aqui quando houver vendas.</div>';
 
   const radar=metricas.rows.filter(row=>row.qtd>0).sort((a,b)=>{const aScore=a.sobra===null?999999:a.sobra;const bScore=b.sobra===null?999999:b.sobra;return aScore-bScore||((b.vendido||0)-(a.vendido||0))}).slice(0,5);
   document.getElementById("painel-estoque").innerHTML=radar.length?radar.map(row=>{
     const status=row.esgotado?"marcado como esgotado":(row.sobra===null?"sobra indefinida":`${formatNumber(row.sobra)} sobrando`);
     return `<div class="list-row"><div class="list-copy"><strong>${escapeHtml(row.nome)}</strong><span>${escapeHtml(row.categoria)} • vendido ${row.vendido===null?"—":formatNumber(row.vendido)} • lote ${formatNumber(row.qtd)}</span></div><div class="pill ${row.esgotado?"warn":"ok"}">${status}</div></div>`;
-  }).join(""):'<div class="empty">Preencha os lotes no Estoque para o radar ficar util.</div>';
+  }).join(""):'<div class="empty">Preencha quantidade e custo no Estoque para ver este resumo.</div>';
 }
 
 function renderFeiras(){
@@ -3689,10 +3686,10 @@ function renderFeiras(){
     const escapedName=escapeHtml(item.nome);
     const encodedName=encodeURIComponent(item.nome);
     const linhas=[
-      ["inscricao","Inscricao","valor pago para participar",item.custos.inscricao],
+      ["inscricao","Inscrição","valor pago para participar",item.custos.inscricao],
       ["investimento","Investimento em produto","estoque produzido ou separado para a feira",item.custos.investimento],
       ["passagem","Passagem","transporte, estacionamento ou deslocamento",item.custos.passagem],
-      ["alimentacao","Alimentacao","gastos de comida e bebida no dia",item.custos.alimentacao]
+      ["alimentacao","Alimentação","gastos de comida e bebida no dia",item.custos.alimentacao]
     ];
     return `<article class="fair-card">
       <div class="fair-card-head">
@@ -3704,7 +3701,7 @@ function renderFeiras(){
       </div>
       <div class="fair-sheet">
         <table>
-          <thead><tr><th>Gasto</th><th>Observacao</th><th>Valor</th><th class="fair-line-action"></th></tr></thead>
+          <thead><tr><th>Gasto</th><th>Observação</th><th>Valor</th><th class="fair-line-action"></th></tr></thead>
           <tbody>
             ${linhas.map(([field,label,note,value])=>`<tr>
               <td class="fair-expense-name">${label}</td>
@@ -3725,7 +3722,7 @@ function renderFeiras(){
       </div>
       <button class="fair-add-line" type="button" onclick="addFairExtra(decodeURIComponent('${encodedName}'))">+ adicionar gasto</button>
       <div class="fair-paste">
-        <textarea id="fair-paste-${encodedName}" placeholder="cole gastos: nome | observacao | valor"></textarea>
+        <textarea id="fair-paste-${encodedName}" placeholder="cole gastos: nome | observação | valor"></textarea>
         <button type="button" onclick="pasteFairExpenses(decodeURIComponent('${encodedName}'))">colar</button>
       </div>
       <div class="fair-notes"><label>Observacoes</label><textarea onchange="updateFairCost(decodeURIComponent('${encodedName}'),'observacoes',this.value)">${escapeHtml(item.custos.observacoes)}</textarea></div>
@@ -3734,17 +3731,17 @@ function renderFeiras(){
 }
 
 function renderEstoque(){
-  document.getElementById("stock-status").textContent=`${formatNumber(estoque.length)} itens sincronizados com o catalogo da Caixa`;
+  document.getElementById("stock-status").textContent=`${formatNumber(estoque.length)} itens vindos do Catálogo`;
   document.getElementById("stock-tbody").innerHTML=metricas.rows.map((row,index)=>`<tr>
     <td class="sheet-row-num">${String(index+1).padStart(2,"0")}</td>
     <td><span class="code-display">${escapeHtml(row.codigo)}</span></td>
-    <td><div class="cell-stack"><input class="sheet-input" value="${escapeHtml(row.nome)}" onchange="updateProductField('${row.productId}','nome',this.value)"><span>ID ${escapeHtml(String(row.productId))}</span></div></td>
-    <td><select class="sheet-select" onchange="updateProductField('${row.productId}','cat',this.value)">${categoryOptions(row.categoriaId)}</select></td>
-    <td style="text-align:center"><input class="toggle" type="checkbox"${row.estoque?" checked":""} onchange="updateStockField('${row.productId}','estoque',this.checked)"></td>
-    <td style="text-align:center"><input class="toggle" type="checkbox"${row.pronto?" checked":""} onchange="updateStockField('${row.productId}','pronto',this.checked)"></td>
-    <td><input class="sheet-input price" value="${formatNumber(row.qtd)}" onchange="updateStockField('${row.productId}','qtd',this.value)"></td>
-    <td><input class="sheet-input price" value="${formatNumber(row.custo,2)}" onchange="updateStockField('${row.productId}','custo',this.value)"></td>
-    <td><input class="sheet-input price" value="${formatNumber(row.venda,2)}" onchange="updateProductField('${row.productId}','venda',this.value)"></td>
+    <td><div class="cell-stack"><input class="sheet-input" aria-label="Nome do produto" value="${escapeHtml(row.nome)}" onchange="updateProductField('${row.productId}','nome',this.value)"><span>ID ${escapeHtml(String(row.productId))}</span></div></td>
+    <td><select class="sheet-select" aria-label="Categoria de ${escapeHtml(row.nome)}" onchange="updateProductField('${row.productId}','cat',this.value)">${categoryOptions(row.categoriaId)}</select></td>
+    <td style="text-align:center"><input class="toggle" type="checkbox" aria-label="${escapeHtml(row.nome)} em estoque"${row.estoque?" checked":""} onchange="updateStockField('${row.productId}','estoque',this.checked)"></td>
+    <td style="text-align:center"><input class="toggle" type="checkbox" aria-label="${escapeHtml(row.nome)} pronto"${row.pronto?" checked":""} onchange="updateStockField('${row.productId}','pronto',this.checked)"></td>
+    <td><input class="sheet-input price" aria-label="Quantidade de ${escapeHtml(row.nome)}" value="${formatNumber(row.qtd)}" onchange="updateStockField('${row.productId}','qtd',this.value)"></td>
+    <td><input class="sheet-input price" aria-label="Custo de ${escapeHtml(row.nome)}" value="${formatNumber(row.custo,2)}" onchange="updateStockField('${row.productId}','custo',this.value)"></td>
+    <td><input class="sheet-input price" aria-label="Preço de venda de ${escapeHtml(row.nome)}" value="${formatNumber(row.venda,2)}" onchange="updateProductField('${row.productId}','venda',this.value)"></td>
     <td>${row.markup?formatNumber(row.markup,2):"—"}</td>
     <td>${formatMoney(row.invest)}</td>
     <td>${formatMoney(row.bruto)}</td>
@@ -3753,11 +3750,12 @@ function renderEstoque(){
   </tr>`).join("");
 }
 
-function renderAll(){renderArtist();renderSidebar();renderPainel();renderFeiras();renderEstoque()}
+function renderAll(){renderArtist();renderSidebar();renderPainel();renderFeiras();renderVendasPorDia();renderEstoque()}
 
 carregarBase();
 renderAll();
-window.addEventListener("storage",event=>{if(Object.values(STORAGE).includes(event.key)||event.key==="banca_artist_name"){carregarBase();renderAll()}});
+let renderPendente=false;
+window.addEventListener("storage",event=>{if(Object.values(STORAGE).includes(event.key)||event.key==="banca_artist_name"){carregarBase();if(document.body.classList.contains("catalogo-aberto"))renderPendente=true;else renderAll()}});
 </script>
 </body>
 </html>
@@ -3768,7 +3766,7 @@ window.addEventListener("storage",event=>{if(Object.values(STORAGE).includes(eve
     window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
   }
 </script>
-<script id="sync-step1-script" src="./sync-step1.js?v=header-unified-local-20260721-1"></script>
-<script src="./sync-step1-v2.js?v=header-unified-local-20260721-1"></script>
+<script id="sync-step1-script" src="./sync-step1.js?v=visual-simples-20261127-1"></script>
+<script src="./sync-step1-v2.js?v=visual-simples-20261127-1"></script>
 </body>
 </html>

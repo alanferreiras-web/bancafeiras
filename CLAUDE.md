@@ -12,9 +12,13 @@ PWA de caixa/estoque para a banca do Iorguti em feiras. HTML/JS puro, sem build,
 - Push em `main` = publicar. Commits em português, estilo `feat:` / `fix:`.
 
 ## Arquivos
-- `index.html` (~3.8k linhas): app inteiro. Telas: `screen-pedidos` (Caixa), `screen-resumo`, `screen-catalogo`, `screen-escritorio` (painel/estoque/feiras), `screen-caixa-luz`, `screen-personalizar`.
+- `index.html` (~4k linhas): app inteiro.
+  - Banca (feira): abas `CAIXA` (`screen-pedidos`) e `HOJE` (`screen-resumo`, sempre o dia atual, recentes primeiro). Segurar um produto no Caixa (650ms) marca/desmarca esgotado (`ativarToqueLongoCaixa`).
+  - Escritório (`screen-escritorio`, iframe via `<template id="escritorio-html-template">`): abas Painel | Catálogo | Estoque | Feiras. A aba Catálogo do iframe é um placeholder: o `#screen-catalogo` do documento pai é mostrado por cima (`bancaCatalogoNoEscritorio` / `officeSyncCatalogo`, classe `.in-office`). Feiras tem "Vendas por dia" (dias anteriores, só leitura).
+  - `screen-personalizar` (aberto tocando no personagem).
+- Topo: abas de ambiente (Banca | Escritório) + botão 💾 (`.top-backup-btn`) que abre o painel "Salvar vendas" (`#modal-relatorio`): salvar na planilha, baixar cópia (CSV/JSON), puxar dados, trocar conexão. A antiga tela "Caixa de luz" foi absorvida por esse painel. Selo preto = vendas não enviadas; amarelo "SALVAR" = `backupRecomendado()` (20 vendas ou R$500 desde o último salvamento; sync na planilha também conta).
 - `shell.html`: iframe do `index.html` + injeta `sync-step1.js` e depois `sync-step1-v2.js`.
-- `sync-step1.js`: config do Sheets, fila de sync, `SINCRONIZAR VENDAS`, `IMPORTAR BASE`.
+- `sync-step1.js`: config do Sheets, fila de sync, importação. Expõe `bancaSyncSales`, `bancaImportBase`, `bancaConfigureSheets`, `bancaPendingCount`.
 - `sync-step1-v2.js`: correção de `id_venda` e ajustes do card do Resumo.
 - `sw.js`: service worker network-first com cache `CACHE_NAME`.
 - `apps-script/Code.gs` + `README.md`: ponte com a planilha "BANCA — Base Operacional" (abas CATÁLOGO, ESTOQUE, VENDAS). Ver README para contrato da API.
@@ -30,3 +34,15 @@ Tudo em `localStorage` (chaves `banca_*`: `banca_vendas`, `banca_produtos`, `ban
 
 ## Segurança
 URL `/exec` e `BANCA_API_TOKEN` ficam só no localStorage do aparelho. Nunca commitar token.
+
+## Design (regras combinadas com o usuário)
+- Estética pixel art (Press Start 2P) é proposital. Pixel só na "voz" da banca: título do topo, visor do pedido, botões de ação, selos, títulos de card. Tamanhos de pixel: 9 / 11 / 13 / 18px+. Rótulos de apoio em fonte do sistema.
+- Fonte pixel desenha Ó/Á maiúsculos pequenos (parecem minúsculas): em títulos pixel, escrever sem esses acentos (aria-label com a grafia certa). Ç/Ã aparecem bem.
+- Neutros: só os tokens `--tone-*` (definidos no topo de cada `<style>`). Cores saturadas (categorias, ações, alertas, assunto do Escritório) têm função, não unificar.
+- Contraste: texto sempre >= 4.5:1 (uso ao sol). Verde de ação `#4a7518`, vermelho `#B83A38`; no visor preto, rótulos `#a3a097`.
+- Toque: controles de uso frequente com >= 44px de altura.
+- Esgotado no Caixa: segurar o produto abre painel "arraste para confirmar" (`abrirConfirmacaoEsgotado`); nada muda sem arrastar até o fim.
+- Cantos: 4px (peças pequenas), 8px (cards/botões), 999px (selos). Cards com borda pixel (claro em cima/esquerda, escuro embaixo/direita).
+- Escritório: cor de fundo indica assunto (verde = geral, verde-água = estoque, amarelo = feiras/dinheiro); "Resumo da feira" é o destaque (faixas duras céu/lilás/sol). Não padronizar por padronizar.
+- Público: usuário pouco técnico/"AI-fóbico" — textos curtos e concretos, ações destrutivas sempre com confirmação.
+- Uso principal: iPad deitado (1180×820). Celular vem depois.
