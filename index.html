@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Banca">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<meta name="banca-build" content="lovezin-20261127-3">
+<meta name="banca-build" content="lovezin-20261128-4">
 <meta name="banca-versao" content="lovezin">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -874,14 +874,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .nav-atalho span{font-size:14px}
 .nav-atalho:hover,.nav-atalho:active{background:var(--tone-card);color:var(--tone-ink);border-style:solid}
 
-/* SELO DE VERSAO (rodape da coluna do pedido, "pezinho" do personagem) */
-.col-sidebar{position:relative}
-.selo-versao{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:2;display:inline-flex;align-items:center;gap:6px;
-  min-height:36px;padding:0 12px;border:1px solid var(--tone-line);border-radius:999px;background:var(--tone-card);cursor:pointer;white-space:nowrap;
-  font-family:'Press Start 2P',monospace;font-size:9px;color:var(--tone-muted)}
-.selo-versao .selo-ico{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:13px;font-weight:700}
+/* SELO DE VERSAO (linha discreta logo abaixo dos botoes de acao) */
+.selo-versao{align-self:center;display:inline-flex;align-items:center;gap:5px;margin-top:6px;min-height:28px;padding:0 8px;
+  border:0;background:none;cursor:pointer;white-space:nowrap;border-radius:4px;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11px;font-weight:600;color:var(--tone-soft)}
+.selo-versao .selo-ico{font-size:12px;font-weight:700}
 .selo-versao.ok .selo-ico{color:#4a7518}
-.selo-versao.pendente,.selo-versao.atualizando{background:#FAC775;border-color:#e2a64a;color:#412402}
+.selo-versao.pendente,.selo-versao.atualizando{background:#FAC775;color:#412402}
+
 /* TOPO SIMPLIFICADO */
 .caixa-owner-bar{padding-left:18px;justify-content:flex-start}
 .env-quick-nav{margin-left:auto;gap:2px;padding:3px;background:var(--tone-surface);border:1px solid #dcd8cd;border-radius:8px}
@@ -963,10 +963,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         <button class="action-btn clear" onclick="correcao()">
           <div class="action-inner"><span class="action-label">CORREÇÃO</span></div>
         </button>
+        <button type="button" class="selo-versao" id="selo-versao" onclick="mostrarInfoVersao()" aria-live="polite"><span class="selo-ico" aria-hidden="true">·</span><span class="selo-txt">versão lovezin</span></button>
         <div class="store-portrait-wrap" id="store-art-wrap" role="button" tabindex="0" aria-label="personalizar ilustração da banca" onclick="abrirPersonalizacaoPelaArte()" onkeydown="atalhoArtePersonalizacao(event)">
           <img id="store-art" class="store-portrait" alt="">
         </div>
-        <button type="button" class="selo-versao" id="selo-versao" onclick="mostrarInfoVersao()" aria-live="polite"><span class="selo-ico" aria-hidden="true">·</span><span class="selo-txt">versão lovezin</span></button>
 
       </div>
     </div>
@@ -3845,7 +3845,7 @@ window.addEventListener("storage",event=>{if(Object.values(STORAGE).includes(eve
     window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
   }
 </script>
-<script id="sync-step1-script" src="./sync-step1.js?v=lovezin-20261127-3"></script>
-<script src="./sync-step1-v2.js?v=lovezin-20261127-3"></script>
+<script id="sync-step1-script" src="./sync-step1.js?v=lovezin-20261128-4"></script>
+<script src="./sync-step1-v2.js?v=lovezin-20261128-4"></script>
 </body>
 </html>
