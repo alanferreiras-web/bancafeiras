@@ -11,7 +11,7 @@ var API_URL_KEY='banca_sheets_api_url';
 var API_TOKEN_KEY='banca_sheets_api_token';
 
 function json(v,f){try{return JSON.parse(v||'')}catch(e){return f}}
-function save(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function save(key,value){localStorage.setItem(key,JSON.stringify(value));if(key===SALES_KEY&&window.recarregarVendas)window.recarregarVendas()}
 function norm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ')}
 function slug(v){v=norm(v||'banca').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');return v||'banca'}
 function num(v){var s=String(v==null?'':v).replace(/R\$/gi,'').replace(/\s/g,'');if(s.indexOf('.')>-1&&s.indexOf(',')>-1)s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else if(s.indexOf(',')>-1)s=s.replace(/\./g,'').replace(',','.');var n=parseFloat(s);return isFinite(n)?n:0}
@@ -93,6 +93,13 @@ function codeFromRow(row){
   return String(getField(row,['codigo','Código','CODIGO','código','code','Code','CODE','caixa','Caixa','CAIXA'])||'').trim().toUpperCase();
 }
 
+// Coluna "ativo" do CATALOGO: vazio ou SIM = ativo; NAO/N/FALSE/0/INATIVO = fica de fora do app.
+function isInativo(row){
+  var v=getField(row,['ativo','Ativo','ATIVO']);
+  if(v===false)return true;
+  return ['nao','n','false','0','inativo'].indexOf(norm(String(v)))>-1;
+}
+
 function boolFromStockFlag(value){
   return /^(sim|true|1|ok|x)$/i.test(String(value||'').trim());
 }
@@ -100,6 +107,16 @@ function boolFromStockFlag(value){
 function rowsToCatalog(rows,stockRows){
   var cats=[],catByName={},products=[];
   var productByName={},productByCode={};
+  // Produtos inativos no CATALOGO, por nome, id_produto e codigo (o ESTOQUE tambem cria produtos, entao precisa pular la)
+  var inativos={nomes:{},ids:{},codigos:{},total:0};
+  rows.forEach(function(row){
+    if(!isInativo(row))return;
+    var nome=productNameFromRow(row),id=String(getField(row,['id_produto','id produto','ID_PRODUTO','id','ID'])||''),code=codeFromRow(row);
+    if(nome)inativos.nomes[norm(nome)]=true;
+    if(id)inativos.ids[norm(id)]=true;
+    if(code)inativos.codigos[code]=true;
+    inativos.total++;
+  });
   function ensureCat(name){
     var catName=String(name||'Sem categoria').trim()||'Sem categoria';
     var key=norm(catName);
@@ -134,12 +151,20 @@ function rowsToCatalog(rows,stockRows){
     products.push(product);
   }
   rows.forEach(function(row,index){
+    if(isInativo(row))return;
     addProduct(row,index,'sheet');
   });
   (stockRows||[]).forEach(function(row,index){
+    if(linhaInativa(row,inativos))return;
     addProduct(row,index,'stock');
   });
-  return {cats:cats,products:products};
+  return {cats:cats,products:products,inativos:inativos};
+}
+
+function linhaInativa(row,inativos){
+  if(!inativos)return false;
+  var nome=productNameFromRow(row),code=codeFromRow(row),id=String(getField(row,['id_produto','id produto','ID_PRODUTO'])||'');
+  return !!((nome&&inativos.nomes[norm(nome)])||(code&&inativos.codigos[code])||(id&&inativos.ids[norm(id)]));
 }
 
 function rowsToSales(rows){
@@ -167,10 +192,12 @@ function rowsToSales(rows){
   return sales;
 }
 
-function rowsToStock(rows,products){
+function rowsToStock(rows,products,inativos){
   var byName={},byCode={};
   products.forEach(function(product){byName[norm(product.nome)]=product;if(product.codigo)byCode[String(product.codigo).toUpperCase()]=product});
   return rows.map(function(row,index){
+    // pula a linha inativa ANTES do casamento por posicao (products[index])
+    if(linhaInativa(row,inativos))return null;
     var nome=productNameFromRow(row);
     var code=codeFromRow(row);
     var product=(code&&byCode[code])||byName[norm(nome)]||products[index]||{};
@@ -191,7 +218,7 @@ function rowsToStock(rows,products){
       invest:num(getField(row,['INVEST','invest'])),
       bruto:num(getField(row,['VENDA TOTAL','venda total','BRUTO','bruto']))
     };
-  }).filter(function(row){return row.productId&&(row.qtd||row.custo||row.codigo||row.estoque||row.pronto)});
+  }).filter(function(row){return row&&row.productId&&(row.qtd||row.custo||row.codigo||row.estoque||row.pronto)});
 }
 
 async function importBase(){
@@ -205,13 +232,14 @@ async function importBase(){
     if(!data.ok)throw new Error(data.error||'Resposta invalida do Sheets.');
     var catalog=rowsToCatalog(data.catalogo||[],data.estoque||[]);
     var sales=rowsToSales(data.vendas||[]);
-    var stock=rowsToStock(data.estoque||[],catalog.products);
+    var stock=rowsToStock(data.estoque||[],catalog.products,catalog.inativos);
     save(CATS_KEY,catalog.cats);
     save(PRODUCTS_KEY,catalog.products);
     save(SALES_KEY,sales);
     save(STOCK_KEY,stock);
     saveQueue([]);
-    alert('Pronto! Puxei da planilha: '+catalog.products.length+' produtos, '+catalog.cats.length+' categorias e '+sales.length+' vendas.');
+    var inat=catalog.inativos.total;
+    alert('Pronto! Puxei da planilha: '+catalog.products.length+' produtos, '+catalog.cats.length+' categorias e '+sales.length+' vendas.'+(inat?' '+(inat===1?'1 produto inativo ficou':inat+' produtos inativos ficaram')+' de fora.':''));
     location.reload();
   }catch(err){
     console.error(err);
@@ -257,6 +285,9 @@ window.bancaImportBase=importBase;
 window.bancaConfigureSheets=configureApi;
 window.bancaSyncInfo=syncSales;
 window.bancaPendingCount=function(){return getQueue().length};
+// Venda ja enviada que foi corrigida no app: entra de novo na fila (a planilha substitui as linhas daquele id_venda)
+window.bancaReenviarVenda=function(id){if(!id)return;queueSale(id,new Date().toISOString());renderStatus()};
+window.bancaTirarDaFila=function(id){if(!id)return;saveQueue(getQueue().filter(function(q){return q.id_venda!==id}));renderStatus()};
 window.baixarRelatorioCSV=window.baixarRelatorioCSV||function(){};
 
 migrate();

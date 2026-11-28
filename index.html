@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Banca">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<meta name="banca-build" content="visual-simples-20261127-1">
+<meta name="banca-build" content="inativos-20261127-2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -1394,6 +1394,9 @@ function salvarEsgotados(){localStorage.setItem('banca_esgotados',JSON.stringify
 function salvarProcurados(){localStorage.setItem('banca_procurados',JSON.stringify(procurados));salvarEspelho();}
 function salvarProdutos(){localStorage.setItem('banca_produtos',JSON.stringify(produtos));salvarEspelho();}
 function salvarVendas(){localStorage.setItem('banca_vendas',JSON.stringify(vendas));salvarEspelho();}
+// O script da planilha (sync-step1.js) grava codigo e status de envio direto no armazenamento.
+// Recarrega a memoria para a proxima venda nao apagar esses dados.
+function recarregarVendas(){try{vendas=JSON.parse(localStorage.getItem('banca_vendas')||'[]');}catch(e){}}
 function salvarCounter(){localStorage.setItem('banca_counter',String(vendaCounter));salvarEspelho();}
 
 function carregarEscritorioFrame(){
@@ -1995,14 +1998,22 @@ function excluirLinhaVenda(pos,idx){
   // pos = posicao da venda em `vendas` (o numero da venda pode se repetir entre dias/importacoes)
   const venda=vendas[pos];
   if(!venda||!Array.isArray(venda.itens)||venda.data!==dataResumoAtual())return;
-  if(!confirm('Tirar este produto da venda?'))return;
+  const jaEnviada=!!venda.id_venda&&venda.syncStatus!=='pendente';
+  const ultimoItem=venda.itens.length===1;
+  if(ultimoItem&&jaEnviada){
+    if(!confirm('Esta venda já está salva na planilha. Ela vai sair só deste aparelho.\n\nNa planilha, apague à mão as linhas da venda nº '+venda.num+' (aba VENDAS, código '+venda.id_venda+').\n\nContinuar?'))return;
+  }else if(!confirm('Tirar este produto da venda?'))return;
   venda.itens.splice(idx,1);
   if(!venda.itens.length){
     vendas.splice(pos,1);
+    if(window.bancaTirarDaFila)window.bancaTirarDaFila(venda.id_venda);
   }else{
     recalcularVenda(venda);
+    if(jaEnviada){venda.syncStatus='editada';venda.updatedAt=new Date().toISOString();}
   }
-  salvarVendas();renderSummary();renderLog();renderBackupCard();
+  salvarVendas();
+  if(jaEnviada&&venda.itens.length&&window.bancaReenviarVenda)window.bancaReenviarVenda(venda.id_venda);
+  renderSummary();renderLog();renderBackupCard();
 }
 
 function prepararProcura(id){
@@ -3766,7 +3777,7 @@ window.addEventListener("storage",event=>{if(Object.values(STORAGE).includes(eve
     window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
   }
 </script>
-<script id="sync-step1-script" src="./sync-step1.js?v=visual-simples-20261127-1"></script>
-<script src="./sync-step1-v2.js?v=visual-simples-20261127-1"></script>
+<script id="sync-step1-script" src="./sync-step1.js?v=inativos-20261127-2"></script>
+<script src="./sync-step1-v2.js?v=inativos-20261127-2"></script>
 </body>
 </html>

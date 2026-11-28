@@ -1,4 +1,4 @@
-const CACHE_NAME = 'banca-visual-simples-20261127-1';
+const CACHE_NAME = 'banca-inativos-20261127-2';
 const APP_SHELL = [
   './', './index.html', './shell.html', './sync-step1.js', './sync-step1-v2.js', './manifest.webmanifest',
   './assets/personagem-modelo.png', './assets/selo-modelo.png',

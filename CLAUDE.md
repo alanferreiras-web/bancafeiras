@@ -29,6 +29,10 @@ Ao mudar qualquer asset, atualizar a mesma string de versão (ex: `header-unifie
 Senão o celular continua com a versão antiga.
 
 ## Dados
+- Importação ("Puxar dados"): produtos com `ativo` = NÃO/N/FALSE/0/INATIVO no CATÁLOGO ficam de fora (Caixa, estoque); vendas antigas deles continuam. Vazio/SIM = ativo.
+- Vendas: o preço é gravado em cada item na hora da venda; mudar preço não altera vendas antigas.
+- `sync-step1.js` grava `id_venda`/`syncStatus` direto no localStorage; o app recarrega a memória via `recarregarVendas()` (sem isso, a venda seguinte apagava o código da anterior).
+- ✕ em venda já enviada: status `editada` + volta para a fila (planilha substitui as linhas do id_venda). Tirar o último item de venda enviada não apaga na planilha (Apps Script não suporta): o app avisa para apagar à mão.
 Tudo em `localStorage` (chaves `banca_*`: `banca_vendas`, `banca_produtos`, `banca_cats`, `banca_escritorio_estoque_v1`, `banca_sync_queue_v1`, `banca_feira_atual`...).
 `id_venda` = `banca-<slug-feira>-<YYYY-MM-DD>-<NNNN>`; sync é upsert por id (não duplica).
 
