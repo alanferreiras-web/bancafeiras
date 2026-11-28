@@ -10,7 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Banca">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<meta name="banca-build" content="inativos-20261127-2">
+<meta name="banca-build" content="lovezin-20261127-3">
+<meta name="banca-versao" content="lovezin">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -872,6 +873,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;font-weight:600;color:var(--tone-muted)}
 .nav-atalho span{font-size:14px}
 .nav-atalho:hover,.nav-atalho:active{background:var(--tone-card);color:var(--tone-ink);border-style:solid}
+
+/* SELO DE VERSAO (rodape da coluna do pedido, "pezinho" do personagem) */
+.col-sidebar{position:relative}
+.selo-versao{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:2;display:inline-flex;align-items:center;gap:6px;
+  min-height:36px;padding:0 12px;border:1px solid var(--tone-line);border-radius:999px;background:var(--tone-card);cursor:pointer;white-space:nowrap;
+  font-family:'Press Start 2P',monospace;font-size:9px;color:var(--tone-muted)}
+.selo-versao .selo-ico{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:13px;font-weight:700}
+.selo-versao.ok .selo-ico{color:#4a7518}
+.selo-versao.pendente,.selo-versao.atualizando{background:#FAC775;border-color:#e2a64a;color:#412402}
 /* TOPO SIMPLIFICADO */
 .caixa-owner-bar{padding-left:18px;justify-content:flex-start}
 .env-quick-nav{margin-left:auto;gap:2px;padding:3px;background:var(--tone-surface);border:1px solid #dcd8cd;border-radius:8px}
@@ -956,6 +966,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         <div class="store-portrait-wrap" id="store-art-wrap" role="button" tabindex="0" aria-label="personalizar ilustração da banca" onclick="abrirPersonalizacaoPelaArte()" onkeydown="atalhoArtePersonalizacao(event)">
           <img id="store-art" class="store-portrait" alt="">
         </div>
+        <button type="button" class="selo-versao" id="selo-versao" onclick="mostrarInfoVersao()" aria-live="polite"><span class="selo-ico" aria-hidden="true">·</span><span class="selo-txt">versão lovezin</span></button>
 
       </div>
     </div>
@@ -1603,6 +1614,62 @@ function abrirConfirmacaoEsgotado(prod){
 }
 function fecharConfirmacaoEsgotado(){const el=document.getElementById('slide-esgotado');if(el)el.remove();}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharConfirmacaoEsgotado();});
+
+// VERSAO: ao abrir (ou voltar para o app) confere versao.json no site.
+// Se houver versao nova e o pedido estiver vazio, recarrega sozinho; se houver pedido, espera ele acabar.
+const BANCA_BUILD=(document.querySelector('meta[name="banca-build"]')||{}).content||'';
+const BANCA_VERSAO=(document.querySelector('meta[name="banca-versao"]')||{}).content||'';
+let versaoConferidaEm=0,versaoEstado='offline',atualizacaoPendente='';
+function pedidoVazio(){return !procuraPendente&&!Object.values(selecao).some(q=>q>0)&&!Object.values(brindes).some(q=>q>0);}
+function horaCurta(t){const d=new Date(t);return String(d.getHours()).padStart(2,'0')+'h'+String(d.getMinutes()).padStart(2,'0');}
+function pintarSeloVersao(estado){
+  versaoEstado=estado;
+  const el=document.getElementById('selo-versao');
+  if(!el)return;
+  el.className='selo-versao '+estado;
+  el.querySelector('.selo-ico').textContent=estado==='ok'?'✓':(estado==='offline'?'·':'↻');
+  el.querySelector('.selo-txt').textContent=estado==='atualizando'?'atualizando…':'versão '+BANCA_VERSAO;
+}
+function mostrarInfoVersao(){
+  const sub=versaoEstado==='ok'?'conferida às '+horaCurta(versaoConferidaEm)+' · é a mais nova'
+    :versaoEstado==='offline'?(versaoConferidaEm?'sem internet · conferida às '+horaCurta(versaoConferidaEm):'sem internet · confiro quando conectar')
+    :'tem versão nova · atualizo quando o pedido acabar';
+  avisoCaixa('VERSAO '+BANCA_VERSAO.toUpperCase(),sub);
+}
+async function conferirVersao(forcar){
+  if(!forcar&&Date.now()-versaoConferidaEm<5*60*1000)return;
+  try{
+    const r=await fetch('./versao.json?nc='+Date.now(),{cache:'no-store'});
+    const v=await r.json();
+    versaoConferidaEm=Date.now();
+    if(!v||!v.build||v.build===BANCA_BUILD){pintarSeloVersao('ok');return;}
+    atualizacaoPendente=v.build;
+    tentarAtualizar();
+  }catch(e){pintarSeloVersao('offline');}
+}
+function tentarAtualizar(){
+  if(!atualizacaoPendente)return;
+  if(!pedidoVazio()){pintarSeloVersao('pendente');setTimeout(tentarAtualizar,15000);return;}
+  // uma tentativa por versao nova por sessao (evita recarregar em loop se o site ainda estiver publicando)
+  const marca='banca_tentou_'+atualizacaoPendente;
+  try{if(sessionStorage.getItem(marca)){pintarSeloVersao('pendente');return;}sessionStorage.setItem(marca,'1');}catch(e){}
+  try{localStorage.setItem('banca_atualizou_de',BANCA_BUILD);}catch(e){}
+  pintarSeloVersao('atualizando');
+  const recarregar=()=>{const t=window.top||window;t.location.replace(t.location.pathname+'?u='+Date.now());};
+  Promise.resolve(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[])
+    .then(regs=>Promise.all((regs||[]).map(r=>r.update().catch(()=>{}))))
+    .catch(()=>{}).finally(()=>setTimeout(recarregar,300));
+}
+function iniciarVersao(){
+  pintarSeloVersao('offline');
+  try{
+    const de=localStorage.getItem('banca_atualizou_de');
+    if(de&&de!==BANCA_BUILD){localStorage.removeItem('banca_atualizou_de');setTimeout(()=>avisoCaixa('APP ATUALIZADO ✓','versão '+BANCA_VERSAO),900);}
+  }catch(e){}
+  conferirVersao(true);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')conferirVersao(false);});
+  window.addEventListener('pageshow',()=>conferirVersao(false));
+}
 
 function avisoCaixa(titulo,sub){
   let el=document.getElementById('aviso-caixa');
@@ -2520,6 +2587,7 @@ atualizarAmbienteUI();
 atualizarCampoFeira();
 renderOwnerCaixa();
 renderProducts();renderOrderSummary();
+iniciarVersao();
 </script>
 <template id="escritorio-html-template">
 <!DOCTYPE html>
@@ -3777,7 +3845,7 @@ window.addEventListener("storage",event=>{if(Object.values(STORAGE).includes(eve
     window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
   }
 </script>
-<script id="sync-step1-script" src="./sync-step1.js?v=inativos-20261127-2"></script>
-<script src="./sync-step1-v2.js?v=inativos-20261127-2"></script>
+<script id="sync-step1-script" src="./sync-step1.js?v=lovezin-20261127-3"></script>
+<script src="./sync-step1-v2.js?v=lovezin-20261127-3"></script>
 </body>
 </html>

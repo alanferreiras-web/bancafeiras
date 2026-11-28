@@ -8,7 +8,7 @@
 <style>html,body,iframe{margin:0;border:0;width:100%;height:100%;overflow:hidden;background:#f5f4f0}iframe{display:block}</style>
 </head>
 <body>
-<iframe id="banca-app" title="BANCA" src="./index.html?app-shell=1&v=inativos-20261127-2"></iframe>
+<iframe id="banca-app" title="BANCA" src="./index.html?app-shell=1&v=lovezin-20261127-3"></iframe>
 <script>
 (function(){
   var frame=document.getElementById('banca-app');
@@ -18,10 +18,10 @@
       if(doc.getElementById('sync-step1-script'))return;
       var first=doc.createElement('script');
       first.id='sync-step1-script';
-      first.src='./sync-step1.js?v=inativos-20261127-2';
+      first.src='./sync-step1.js?v=lovezin-20261127-3';
       first.onload=function(){
         var second=doc.createElement('script');
-        second.src='./sync-step1-v2.js?v=inativos-20261127-2';
+        second.src='./sync-step1-v2.js?v=lovezin-20261127-3';
         doc.body.appendChild(second);
       };
       doc.body.appendChild(first);

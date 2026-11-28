@@ -23,10 +23,12 @@ PWA de caixa/estoque para a banca do Iorguti em feiras. HTML/JS puro, sem build,
 - `sw.js`: service worker network-first com cache `CACHE_NAME`.
 - `apps-script/Code.gs` + `README.md`: ponte com a planilha "BANCA — Base Operacional" (abas CATÁLOGO, ESTOQUE, VENDAS). Ver README para contrato da API.
 
-## Cache-busting (importante)
-Ao mudar qualquer asset, atualizar a mesma string de versão (ex: `header-unified-local-20260721-1`) em:
-`shell.html` (src do iframe e dos 2 scripts), `index.html` (script `sync-step1-script`) e `CACHE_NAME` em `sw.js`.
-Senão o celular continua com a versão antiga.
+## Cache-busting e versão (importante)
+Ao publicar qualquer mudança, trocar a mesma string de build (ex: `lovezin-20261127-3`) em:
+`shell.html` (src do iframe e dos 2 scripts), `index.html` (`<meta name="banca-build">` e os 2 scripts no fim), `CACHE_NAME` em `sw.js` e `build` em `versao.json`.
+- O app confere `versao.json` ao abrir/voltar (no máx. a cada 5 min). Se o build publicado for diferente do da página e o pedido estiver vazio, recarrega sozinho (`?u=`); com pedido aberto, espera. Uma tentativa por build por sessão (sem loop).
+- Nome "fofo" da versão (mostrado no selo embaixo do personagem, ex: "versão lovezin"): `<meta name="banca-versao">` no index.html e `nome` no versao.json. O usuário escolhe o nome; só trocar quando ele pedir.
+- O Guti (quem usa o iPad) é tecnofóbico: a conferência combinada é "aparece versão <nome> ✓ embaixo do bonequinho?".
 
 ## Dados
 - Importação ("Puxar dados"): produtos com `ativo` = NÃO/N/FALSE/0/INATIVO no CATÁLOGO ficam de fora (Caixa, estoque); vendas antigas deles continuam. Vazio/SIM = ativo.
